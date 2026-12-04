@@ -3,6 +3,7 @@ FastAPI web application for:
 - Module 1: SMT Pick & Place to Excel/AOI Automation
 - Module 2: Prepared Excel / .AOI vs Canias BOM Verification
 - Module 3: Customer Raw P&P vs Prepared .AOI / Excel Verification
+- Module 4: Old BOM vs New BOM Revision Comparison
 """
 from __future__ import annotations
 
@@ -26,6 +27,7 @@ from .pnp_parser import load_pnp_file
 from .matcher_pipeline import run_matching_pipeline
 from .validator_engine import validate_prepared_excel_against_bom
 from .pnp_verifier import verify_pnp_against_prepared, export_pnp_verification_report
+from .bom_comparator import compare_boms, export_bom_comparison_report
 from .exporter import (
     export_final_excel,
     export_aoi_file,
@@ -110,7 +112,6 @@ async def generate_pipeline(
     pnp_files: List[UploadFile] = File(...),
     prefixes_json: str = Form("{}"),
     project_name: str = Form("Proje"),
-    include_barcode: bool = Form(True),
     include_description: bool = Form(True),
 ):
     """
@@ -188,15 +189,15 @@ async def generate_pipeline(
 
         export_final_excel(
             top_rows, bottom_rows, final_excel_path,
-            include_barcode=include_barcode, include_description=include_description
+            include_description=include_description
         )
         export_aoi_file(
             top_rows, top_aoi_path,
-            include_barcode=include_barcode, include_description=include_description
+            include_description=include_description
         )
         export_aoi_file(
             bottom_rows, bot_aoi_path,
-            include_barcode=include_barcode, include_description=include_description
+            include_description=include_description
         )
 
         # Create ZIP bundle
@@ -233,8 +234,8 @@ async def generate_pipeline(
                 "unmatched_samples": [p.designator for p in report.unmatched_pnp_items[:25]],
                 "bom_missing_samples": report.bom_missing_in_pnp_items[:25],
             },
-            "top_preview": [r.to_row_values(include_barcode, include_description) for r in top_rows[:10]],
-            "bottom_preview": [r.to_row_values(include_barcode, include_description) for r in bottom_rows[:10]]
+            "top_preview": [r.to_row_values(include_description=include_description) for r in top_rows[:10]],
+            "bottom_preview": [r.to_row_values(include_description=include_description) for r in bottom_rows[:10]]
         }
     except Exception as e:
         shutil.rmtree(temp_dir, ignore_errors=True)
@@ -435,6 +436,116 @@ async def verify_pnp_endpoint(
     except Exception as e:
         shutil.rmtree(temp_dir, ignore_errors=True)
         raise HTTPException(status_code=400, detail=f"P&P Doğrulama hatası: {str(e)}")
+
+
+@app.post("/api/compare-boms")
+async def compare_boms_endpoint(
+    old_bom_file: UploadFile = File(...),
+    new_bom_file: UploadFile = File(...),
+    only_smd: bool = Form(False),
+    project_name: str = Form("BOM_Revizyon")
+):
+    """
+    Module 4: Compares an Old BOM against a New BOM to identify all revision differences.
+    """
+    _cleanup_expired_jobs()
+    temp_dir = tempfile.mkdtemp()
+    job_id = str(uuid4())
+
+    try:
+        old_orig = os.path.basename(old_bom_file.filename or "eski_bom.xlsx")
+        new_orig = os.path.basename(new_bom_file.filename or "yeni_bom.xlsx")
+        old_path = os.path.join(temp_dir, f"old_{old_orig}")
+        new_path = os.path.join(temp_dir, f"new_{new_orig}")
+
+        with open(old_path, "wb") as f:
+            f.write(await old_bom_file.read())
+        with open(new_path, "wb") as f:
+            f.write(await new_bom_file.read())
+
+        summary = compare_boms(
+            old_bom_path=old_path,
+            new_bom_path=new_path,
+            only_smd=only_smd,
+            old_bom_name=old_orig,
+            new_bom_name=new_orig
+        )
+
+        safe_proj = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in project_name) or "BOM_Revizyon"
+        report_path = os.path.join(temp_dir, f"{safe_proj}_BOM_Fark_Raporu.xlsx")
+        export_bom_comparison_report(summary, report_path, safe_proj)
+
+        with _jobs_lock:
+            _jobs[job_id] = {
+                "created_at": datetime.now(timezone.utc),
+                "temp_dir": temp_dir,
+                "files": {
+                    "bom_compare_report": report_path
+                }
+            }
+
+        diffs_data = [
+            {
+                "status": d.status,
+                "scope": d.scope,
+                "refdes": d.refdes,
+                "canias_code": d.canias_code,
+                "category": d.category,
+                "detail": d.detail,
+                "old_val": d.old_value,
+                "new_val": d.new_value,
+                "item_no": d.item_no
+            }
+            for d in summary.differences
+        ]
+
+        code_changes_data = [
+            {
+                "status": c.status,
+                "canias_code": c.canias_code,
+                "is_smd": c.is_smd,
+                "old_qty": c.old_qty,
+                "new_qty": c.new_qty,
+                "qty_delta": c.qty_delta,
+                "added_refs": ", ".join(c.added_refs) if c.added_refs else "-",
+                "removed_refs": ", ".join(c.removed_refs) if c.removed_refs else "-",
+                "notes": c.notes,
+                "old_desc": c.old_desc or "-",
+                "new_desc": c.new_desc or "-"
+            }
+            for c in summary.code_changes
+        ]
+
+        return {
+            "success": True,
+            "job_id": job_id,
+            "project_name": safe_proj,
+            "summary": {
+                "old_bom_name": summary.old_bom_name,
+                "new_bom_name": summary.new_bom_name,
+                "only_smd": summary.only_smd,
+                "old_total_items": summary.old_total_items,
+                "new_total_items": summary.new_total_items,
+                "old_total_refdes": summary.old_total_refdes,
+                "new_total_refdes": summary.new_total_refdes,
+                "total_compared": summary.total_compared,
+                "unchanged_count": summary.unchanged_count,
+                "code_changed_count": summary.code_changed_count,
+                "added_count": summary.added_count,
+                "removed_count": summary.removed_count,
+                "smd_status_changed_count": summary.smd_status_changed_count,
+                "metadata_changed_count": summary.metadata_changed_count,
+                "error_count": summary.error_count,
+                "warning_count": summary.warning_count,
+                "info_count": summary.info_count,
+                "similarity_percent": summary.similarity_percent
+            },
+            "differences": diffs_data,
+            "code_changes": code_changes_data
+        }
+    except Exception as e:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+        raise HTTPException(status_code=400, detail=f"BOM karşılaştırma hatası: {str(e)}")
 
 
 @app.get("/api/download/{job_id}/{file_type}")

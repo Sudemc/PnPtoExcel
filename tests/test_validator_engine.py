@@ -74,13 +74,13 @@ def test_validator_detects_changes_and_repairs():
     assert summary.error_count > 0
     assert summary.missing_in_excel_count == 1  # C3
 
-    # Check auto-repair: R1 updated to RES_NEW with 3-decimal formatting
+    # Check auto-repair: R1 updated to RES_NEW with 3-decimal formatting and 9-column export (no Barcode)
     repaired_r1 = next((r for r in repaired_top if r.designator == "R1"), None)
     assert repaired_r1 is not None
     assert repaired_r1.canias_code == "RES_NEW"
-    assert repaired_r1.barcode == "RES_NEW"
     assert repaired_r1.center_x == "12.500"
     assert repaired_r1.center_y == "25.000"
+    assert len(repaired_r1.to_row_values()) == 9
 
     if os.path.exists(test_excel):
         os.remove(test_excel)

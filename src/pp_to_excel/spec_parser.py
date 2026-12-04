@@ -127,8 +127,8 @@ def parse_capacitance(text: str) -> Optional[str]:
 
 def parse_resistance(text: str) -> Optional[str]:
     """
-    Extracts resistance value: 49R9, 25K5, 10k, 182K, 0R, 0R001, 220R, 1M, 4.7k, 0.05R, etc.
-    Normalizes uppercase 'K' -> 'k' and 'r' -> 'R' for consistent formatting.
+    Extracts resistance value: 49R9, 25K5, 10K, 182K, 0R, 0R001, 220R, 1M, 4.7K, 0.05R, etc.
+    Normalizes 'k'/'K' -> uppercase 'K' and 'r'/'R' -> uppercase 'R' for consistent formatting.
     """
     # Pattern 1: split notation like 49R9, 25K5, 2R2, 0R001, 4k7, 1K91, 33K2, 1M2
     m1 = re.search(r"\b(\d+)([RrKkMm])(\d+)\b", text)
@@ -137,12 +137,12 @@ def parse_resistance(text: str) -> Optional[str]:
         if letter in ("R", "r"):
             letter = "R"
         elif letter in ("K", "k"):
-            letter = "k"
+            letter = "K"
         elif letter in ("M", "m"):
             letter = "M"
         return f"{whole}{letter}{frac}"
 
-    # Pattern 2: standard notation like 10k, 182K, 220R, 0R, 1M, 4.7k, 0.05R, 600R, 80 Ohms
+    # Pattern 2: standard notation like 10K, 182K, 220R, 0R, 1M, 4.7K, 0.05R, 600R, 80 Ohms
     m2 = re.search(r"\b(\d+(?:\.\d+)?)\s*([RrKkMm]|ohms?|OHMS?|kOhms?|mOhms?)\b", text)
     if m2:
         val, unit = m2.group(1), m2.group(2)
@@ -150,7 +150,7 @@ def parse_resistance(text: str) -> Optional[str]:
         if u_low in ("ohm", "ohms", "r"):
             unit = "R"
         elif u_low in ("k", "kohm", "kohms"):
-            unit = "k"
+            unit = "K"
         elif u_low == "m" and unit == "M":
             unit = "M"
         elif u_low in ("mohm", "mohms"):
@@ -487,8 +487,8 @@ def parse_specs(canias_code: str, mpn_raw: str, description: str) -> ParsedSpec:
         c_val = parse_capacitance(desc)
         primary_val = c_val if c_val else clean_mpn
 
-        # Capacitors: ONLY add voltage if voltage != 50V. NEVER add tolerance!
-        spec_parts = [primary_val, package if package else "SMD"]
+        # Capacitors: Omit package from Column G (value only + non-50V voltage if any). NEVER add tolerance!
+        spec_parts = [primary_val]
         if voltage and voltage.upper() != "50V":
             spec_parts.append(voltage)
         if is_jumper:
@@ -514,8 +514,12 @@ def parse_specs(canias_code: str, mpn_raw: str, description: str) -> ParsedSpec:
         else:
             primary_val = clean_mpn
 
-        # Passives: NEVER add voltage! Add tolerance (without %) ONLY if tolerance != %5
-        spec_parts = [primary_val, package if package else "SMD"]
+        # Resistors (non-NTC): Omit package from Column G (value only + non-%5 tolerance + Jumper if any).
+        # NTC, Inductor, Crystal, Fuse keep package in Column G.
+        if comp_type == "RESISTOR" and not is_ntc:
+            spec_parts = [primary_val]
+        else:
+            spec_parts = [primary_val, package if package else "SMD"]
         if tol_clean:
             spec_parts.append(tol_clean)
         if is_ntc:

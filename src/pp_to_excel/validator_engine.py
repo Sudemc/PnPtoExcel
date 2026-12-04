@@ -430,7 +430,7 @@ def validate_prepared_excel_against_bom(
         else:
             summary.match_count += 1
 
-        # Build auto-repaired row using existing coordinates (guaranteed .000) and refreshed Canias specs
+        # Build auto-repaired row using existing coordinates (guaranteed .000) and refreshed Canias specs (no Barcode column)
         repaired_row = MatchedRow(
             designator=ref,
             center_x=er["x"],
@@ -440,7 +440,6 @@ def validate_prepared_excel_against_bom(
             combined_package=spec.combined_package,
             combined_spec=spec.combined_spec,
             canias_code=bom_item.canias_code,
-            barcode=bom_item.canias_code,
             description=bom_item.description,
             side=side
         )

@@ -3,339 +3,1110 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SMT Pick & Place to Excel / AOI & Canias BOM Entegrasyon Portalı</title>
+  <title>SMT Pick & Place to Excel / AOI — Canias BOM Portalı</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #0f766e;
-      --primary-hover: #0d5f58;
-      --primary-light: #ccfbf1;
-      --secondary: #1e293b;
-      --accent: #2563eb;
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-hover: #f1f5f9;
       --border: #e2e8f0;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --error-bg: #fee2e2;
-      --error-text: #b91c1c;
-      --warning-bg: #fef3c7;
-      --warning-text: #b45309;
-      --success-bg: #dcfce7;
-      --success-text: #15803d;
-      --info-bg: #e0f2fe;
-      --info-text: #0369a1;
-      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+      --border-strong: #cbd5e1;
+
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+
+      --brand: #0d746d;
+      --brand-hover: #0a5c56;
+      --brand-soft: #ecfdf8;
+      --brand-border: #99f6e4;
+
+      --danger: #dc2626;
+      --danger-ink: #991b1b;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+
+      --warn: #d97706;
+      --warn-ink: #92400e;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+
+      --ok: #16a34a;
+      --ok-ink: #166534;
+      --ok-soft: #f0fdf4;
+      --ok-border: #bbf7d0;
+
+      --info: #0284c7;
+      --info-ink: #075985;
+      --info-soft: #f0f9ff;
+      --info-border: #bae6fd;
+
+      --radius-sm: 6px;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; }
-
-    header {
-      background: linear-gradient(135deg, #1e293b 0%, #0f766e 100%);
-      color: white;
-      padding: 1.5rem 2rem;
-      box-shadow: var(--shadow);
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 15px; -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
-    .header-container { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
-    .brand h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 0.6rem; }
-    .brand p { font-size: 0.85rem; color: #94a3b8; margin-top: 0.2rem; }
 
-    .main-nav {
-      background: white;
+    /* ==================== TOPBAR & NAVIGATION ==================== */
+    .topbar {
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 50;
-      box-shadow: var(--shadow-sm);
+      z-index: 60;
     }
-    .nav-container { max-width: 1400px; margin: 0 auto; display: flex; padding: 0 2rem; }
-    .tab-btn {
-      padding: 1rem 1.5rem;
-      font-size: 0.92rem;
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0.75rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(13, 116, 109, 0.25);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.32rem 0.72rem;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
       font-weight: 600;
-      color: var(--text-muted);
-      background: none;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
+
+    .nav-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 1.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-container::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.85rem 1rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: transparent;
       border: none;
-      border-bottom: 3px solid transparent;
+      border-bottom: 2px solid transparent;
       cursor: pointer;
-      transition: all 0.2s ease;
+      white-space: nowrap;
+      transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .tab-btn svg { width: 16px; height: 16px; flex-shrink: 0; stroke-width: 2; }
+    .tab-btn:hover { color: var(--ink); background: var(--surface-subtle); }
+    .tab-btn.active { color: var(--brand); border-bottom-color: var(--brand); background: transparent; }
+    .tab-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--surface-hover);
+      color: var(--ink-muted);
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .tab-btn.active .tab-num {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    /* ==================== MAIN LAYOUT ==================== */
+    main {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.75rem 3rem;
+      flex: 1;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: panelIn 0.2s ease-out; }
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-head {
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .module-eyebrow {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--brand);
+      margin-bottom: 0.22rem;
+    }
+    .page-title {
+      font-size: 1.28rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+    .page-desc {
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      margin-top: 0.2rem;
+      max-width: 780px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: 128px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.15rem;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
       display: flex;
       align-items: center;
       gap: 0.5rem;
     }
-    .tab-btn:hover { color: var(--primary); }
-    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
-
-    main { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; flex: 1; width: 100%; }
-
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; animation: fadeIn 0.2s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 0.75rem;
-      padding: 1.75rem;
-      margin-bottom: 1.5rem;
-      box-shadow: var(--shadow-sm);
+    .card-sub {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-top: 0.15rem;
     }
-    .card-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
-    .card-desc { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem; }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; }
-    @media (max-width: 960px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    .grid-2-swap { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.9rem; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.15rem; }
+    @media (max-width: 980px) {
+      .grid-2, .grid-3, .grid-2-swap { grid-template-columns: 1fr; }
+      .swap-col { display: flex; justify-content: center; padding: 0 !important; }
+    }
 
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.45rem;
+      min-height: 24px;
+    }
+    .field-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .field-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      background: var(--surface-hover);
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .field-tag-old { background: #fef2f2; color: #991b1b; }
+    .field-tag-new { background: #ecfdf8; color: #0d746d; }
+
+    /* ==================== DROPZONES ==================== */
     .dropzone {
-      border: 2px dashed #cbd5e1;
-      border-radius: 0.5rem;
-      padding: 1.75rem 1.25rem;
+      position: relative;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1.5rem 1.25rem;
       text-align: center;
       cursor: pointer;
-      background: #f8fafc;
-      transition: all 0.2s ease;
-      position: relative;
+      background: var(--surface-subtle);
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
     }
-    .dropzone:hover, .dropzone.dragover { border-color: var(--primary); background: #f0fdfa; }
-    .dropzone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
-    .dropzone-icon { font-size: 2rem; color: var(--primary); margin-bottom: 0.4rem; }
-    .dropzone-text { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.25rem; }
-    .dropzone-sub { font-size: 0.78rem; color: var(--text-muted); }
+    .dropzone:hover {
+      border-color: var(--brand);
+      background: #f6fefc;
+    }
+    .dropzone.dragover {
+      border-color: var(--brand);
+      border-style: solid;
+      background: var(--brand-soft);
+      box-shadow: 0 0 0 4px rgba(13, 116, 109, 0.1);
+    }
+    .dropzone.has-file {
+      border-style: solid;
+      border-color: #6ee7b7;
+      background: #f7fefb;
+    }
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .dz-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--brand);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.65rem;
+      box-shadow: var(--shadow-xs);
+    }
+    .dropzone.has-file .dz-icon {
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+    }
+    .dz-icon svg { width: 20px; height: 20px; }
+    .dropzone-text {
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 0.2rem;
+      word-break: break-word;
+    }
+    .dropzone-sub {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
 
-    .file-badge-list { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; max-height: 220px; overflow-y: auto; }
+    .swap-col { padding-top: 3.1rem; }
+    .btn-swap {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-xs);
+      transition: all 0.16s ease;
+    }
+    .btn-swap:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft);
+      transform: rotate(180deg);
+    }
+    .btn-swap svg { width: 16px; height: 16px; }
+
+    .bom-meta-box {
+      margin-top: 0.65rem;
+      font-size: 0.79rem;
+      min-height: 0;
+    }
+    .meta-pill-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+    .meta-pill-box strong { color: var(--ink); }
+    .meta-pill-box.ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok-ink); }
+    .meta-pill-box.err { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger-ink); }
+
+    .file-badge-list {
+      margin-top: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      max-height: 210px;
+      overflow-y: auto;
+    }
     .file-badge-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #f1f5f9;
-      padding: 0.5rem 0.8rem;
-      border-radius: 0.375rem;
-      font-size: 0.84rem;
-      border: 1px solid #e2e8f0;
-    }
-    .file-badge-item .fname { font-weight: 600; display: flex; align-items: center; gap: 0.4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
-    .file-badge-item .prefix-input {
-      padding: 0.25rem 0.5rem;
-      border: 1px solid #cbd5e1;
-      border-radius: 0.25rem;
+      gap: 0.5rem;
+      background: var(--surface-subtle);
+      padding: 0.45rem 0.7rem;
+      border-radius: 8px;
       font-size: 0.8rem;
+      border: 1px solid var(--border);
+    }
+    .file-badge-item .fname {
+      font-weight: 500;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .file-badge-item .prefix-input {
+      padding: 0.22rem 0.45rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
       font-weight: 600;
-      width: 90px;
+      width: 78px;
       text-align: center;
       text-transform: uppercase;
+      background: var(--surface);
+      color: var(--ink);
     }
-    .btn-remove {
-      background: none;
-      border: none;
-      color: #94a3b8;
-      cursor: pointer;
-      font-size: 1.1rem;
-      line-height: 1;
-      padding: 0.2rem 0.4rem;
-      border-radius: 0.2rem;
-    }
-    .btn-remove:hover { color: var(--error-text); background: #fee2e2; }
+    .file-badge-item .prefix-input:focus { outline: none; border-color: var(--brand); }
 
-    .pill { display: inline-flex; align-items: center; padding: 0.2rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
-    .pill-teal { background: var(--primary-light); color: var(--primary); }
-    .pill-blue { background: #dbeafe; color: #1e40af; }
-    .pill-yellow { background: var(--warning-bg); color: var(--warning-text); }
-    .pill-red { background: var(--error-bg); color: var(--error-text); }
-    .pill-green { background: var(--success-bg); color: var(--success-text); }
+    .btn-remove {
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      cursor: pointer;
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      line-height: 1;
+      transition: all 0.14s ease;
+    }
+    .btn-remove:hover { color: var(--danger); background: var(--danger-soft); }
+
+    /* ==================== ACTION BAR & INPUTS ==================== */
+    .action-bar {
+      margin-top: 1.35rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .controls-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .inline-field {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .inline-field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-label input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--brand);
+      cursor: pointer;
+    }
+
+    .input-text {
+      padding: 0.5rem 0.78rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      color: var(--ink);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      width: 100%;
+    }
+    .input-text:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(13, 116, 109, 0.12);
+    }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      padding: 0.7rem 1.4rem;
-      font-size: 0.92rem;
+      padding: 0.62rem 1.2rem;
+      font-family: inherit;
+      font-size: 0.85rem;
       font-weight: 600;
-      border-radius: 0.5rem;
-      border: none;
+      border-radius: 8px;
+      border: 1px solid transparent;
       cursor: pointer;
-      transition: all 0.2s ease;
       text-decoration: none;
+      transition: all 0.15s ease;
+      white-space: nowrap;
     }
-    .btn-primary { background: var(--primary); color: white; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-secondary { background: #e2e8f0; color: #334155; }
-    .btn-secondary:hover { background: #cbd5e1; }
-    .btn-success { background: #16a34a; color: white; }
-    .btn-success:hover { background: #15803d; }
-    .btn-outline { background: white; border: 1px solid var(--border); color: var(--text); }
-    .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .btn-primary { background: var(--brand); color: #ffffff; box-shadow: 0 1px 2px rgba(13, 116, 109, 0.25); }
+    .btn-primary:hover { background: var(--brand-hover); }
+    .btn-success { background: #15803d; color: #ffffff; }
+    .btn-success:hover { background: #166534; }
+    .btn-outline { background: var(--surface); border-color: var(--border-strong); color: var(--ink); }
+    .btn-outline:hover { background: var(--surface-subtle); border-color: #94a3b8; }
+    .btn-ghost { background: transparent; color: var(--ink-muted); padding: 0.25rem 0.55rem; font-size: 0.75rem; font-weight: 600; }
+    .btn-ghost:hover { color: var(--ink); background: var(--surface-hover); }
+    .btn:disabled { opacity: 0.58; cursor: not-allowed; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.85rem; margin-bottom: 1.5rem; }
-    .kpi-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 0.5rem; padding: 1rem; text-align: center; }
-    .kpi-val { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.2rem; }
-    .kpi-label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    /* ==================== SCORE RING & KPI GRID ==================== */
+    .results-hero {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 1.15rem;
+      margin-bottom: 1.25rem;
+      align-items: stretch;
+    }
+    @media (max-width: 860px) {
+      .results-hero { grid-template-columns: 1fr; }
+    }
+    .score-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.5rem;
+    }
+    .score-ring-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+    }
+    .score-ring-wrap svg { width: 96px; height: 96px; transform: rotate(-90deg); }
+    .score-ring-bg { fill: none; stroke: #e2e8f0; stroke-width: 8; }
+    .score-ring-fg { fill: none; stroke: var(--brand); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease; }
+    .score-ring-val {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.22rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .score-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
 
-    .table-container { overflow-x: auto; border: 1px solid var(--border); border-radius: 0.5rem; max-height: 480px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: left; }
-    th { background: #f1f5f9; padding: 0.65rem 0.85rem; font-weight: 600; color: #475569; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--border); }
-    td { padding: 0.6rem 0.85rem; border-bottom: 1px solid #f1f5f9; }
-    tr:hover td { background: #f8fafc; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+    }
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    @media (max-width: 1020px) {
+      .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tab-btn { padding: 0.78rem 0.72rem; font-size: 0.8rem; }
+    }
+    @media (max-width: 680px) {
+      .kpi-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .kpi-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.25rem;
+    }
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .kpi-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #94a3b8;
+    }
+    .kpi-dot.ok { background: #16a34a; }
+    .kpi-dot.danger { background: #dc2626; }
+    .kpi-dot.warn { background: #d97706; }
+    .kpi-dot.info { background: #0284c7; }
+    .kpi-dot.brand { background: var(--brand); }
+    .kpi-dot.purple { background: #7c3aed; }
 
-    .status-badge { display: inline-block; padding: 0.18rem 0.5rem; border-radius: 0.25rem; font-weight: 700; font-size: 0.72rem; }
-    .status-hata { background: var(--error-bg); color: var(--error-text); }
-    .status-uyari { background: var(--warning-bg); color: var(--warning-text); }
-    .status-uygun { background: var(--success-bg); color: var(--success-text); }
-    .status-bilgi { background: var(--info-bg); color: var(--info-text); }
+    .kpi-label {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      line-height: 1.25;
+    }
+    .kpi-val {
+      font-size: 1.48rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.2;
+    }
 
-    .search-bar { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
-    .input-text { padding: 0.55rem 0.85rem; border: 1px solid var(--border); border-radius: 0.375rem; font-size: 0.86rem; outline: none; width: 100%; }
-    .input-text:focus { border-color: var(--primary); }
+    .banner-success {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: var(--ok-soft);
+      color: var(--ok-ink);
+      border: 1px solid var(--ok-border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1.05rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 1.15rem;
+    }
+    .banner-success svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--ok); }
 
-    .filter-pills { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
-    .filter-btn { padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 600; border-radius: 9999px; border: 1px solid var(--border); background: white; cursor: pointer; }
-    .filter-btn.active { background: var(--secondary); color: white; border-color: var(--secondary); }
+    .download-row {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
 
-    .spinner { display: inline-block; width: 1.1rem; height: 1.1rem; border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; border-top-color: white; animation: spin 1s ease-in-out infinite; }
+    /* ==================== SUB-TABS, SEARCH & FILTERS ==================== */
+    .subtab-bar {
+      display: inline-flex;
+      background: var(--surface-hover);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+      margin-bottom: 1rem;
+    }
+    .subtab-btn {
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: transparent;
+      border: none;
+      padding: 0.45rem 0.9rem;
+      border-radius: 7px;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+    .subtab-btn:hover { color: var(--ink); }
+    .subtab-btn:focus-visible, .tab-btn:focus-visible, .filter-btn:focus-visible, .btn:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+    .subtab-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.9rem;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 440px;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+    .search-wrap .input-text { padding-left: 2.2rem; }
+
+    .filter-pills {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      font-family: inherit;
+      padding: 0.36rem 0.72rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .filter-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+    .filter-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    /* ==================== TABLES & DIFF CHIPS ==================== */
+    .table-container {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-height: 520px;
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      text-align: left;
+    }
+    th {
+      background: var(--surface-subtle);
+      padding: 0.7rem 0.85rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+      color: var(--ink);
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #fafcff; }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+    }
+    .code-chip {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      line-height: 1.42;
+      padding: 0.2rem 0.5rem;
+      border-radius: 5px;
+      background: var(--surface-hover);
+      color: var(--ink);
+      min-width: 96px;
+      word-break: break-word;
+    }
+    .diff-old {
+      background: var(--danger-soft);
+      color: var(--danger-ink);
+      border: 1px solid var(--danger-border);
+    }
+    .diff-new {
+      background: var(--ok-soft);
+      color: var(--ok-ink);
+      border: 1px solid var(--ok-border);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-teal { background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-border); }
+    .pill-blue { background: var(--info-soft); color: var(--info-ink); border: 1px solid var(--info-border); }
+    .pill-yellow { background: var(--warn-soft); color: var(--warn-ink); border: 1px solid var(--warn-border); }
+    .pill-red { background: var(--danger-soft); color: var(--danger-ink); border: 1px solid var(--danger-border); }
+    .pill-green { background: var(--ok-soft); color: var(--ok-ink); border: 1px solid var(--ok-border); }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.18rem 0.52rem;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 0.7rem;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .status-hata { background: var(--danger-soft); color: var(--danger-ink); border: 1px solid var(--danger-border); }
+    .status-uyari { background: var(--warn-soft); color: var(--warn-ink); border: 1px solid var(--warn-border); }
+    .status-uygun { background: var(--ok-soft); color: var(--ok-ink); border: 1px solid var(--ok-border); }
+    .status-bilgi { background: var(--info-soft); color: var(--info-ink); border: 1px solid var(--info-border); }
+
+    .spinner {
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-radius: 50%;
+      border-top-color: #ffffff;
+      animation: spin 0.8s linear infinite;
+    }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    footer { text-align: center; padding: 1.25rem; font-size: 0.8rem; color: var(--text-muted); border-top: 1px solid var(--border); background: white; margin-top: auto; }
+    /* ==================== TOAST NOTIFICATIONS ==================== */
+    .toast-stack {
+      position: fixed;
+      top: 1.15rem;
+      right: 1.25rem;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      max-width: 390px;
+    }
+    .toast {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.8rem 1rem;
+      border-radius: var(--radius);
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      animation: toastIn 0.2s ease-out;
+    }
+    .toast.toast-error { background: #991b1b; }
+    .toast.toast-warn { background: #92400e; }
+    .toast.toast-ok { background: #0d746d; }
+    .toast-close {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.75);
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      margin-left: auto;
+      padding: 0 0.2rem;
+    }
+    .toast-close:hover { color: #ffffff; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.1rem 1.5rem;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      margin-top: auto;
+    }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="header-container">
-      <div class="brand">
-        <h1>⚙️ SMT Pick & Place & Canias ERP BOM Portalı</h1>
-        <p>Elektronik Üretim Hizmetleri • Pick & Place Veri İşleme • AOI Hazırlama • BOM & P&P Doğrulama Sistemi</p>
-      </div>
-      <div>
-        <span class="pill pill-teal">v3.0.0 Çevrimdışı Çalışır</span>
-      </div>
-    </div>
-  </header>
+  <div class="toast-stack" id="toast-stack"></div>
 
-  <nav class="main-nav">
-    <div class="nav-container">
-      <button class="tab-btn active" id="btn-tab-1" onclick="switchNavTab('tab-generate', this)">
-        <span>⚡ Modül 1: P&P -> Excel & .AOI Üretici</span>
-      </button>
-      <button class="tab-btn" id="btn-tab-2" onclick="switchNavTab('tab-validate', this)">
-        <span>🔍 Modül 2: Hazır Excel / .AOI <-> Canias BOM Doğrulama</span>
-      </button>
-      <button class="tab-btn" id="btn-tab-3" onclick="switchNavTab('tab-pnp-verify', this)">
-        <span>⚖️ Modül 3: Müşteri P&P <-> Hazır .AOI / Excel Kıyaslama</span>
-      </button>
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2.5"></rect>
+            <rect x="9" y="9" width="6" height="6" rx="1"></rect>
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 15h3M1 9h3M1 15h3"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SMT Pick &amp; Place &amp; BOM Portalı</div>
+          <div class="brand-sub">DEKA NPI Otomasyon • AOI Hazırlama, BOM Doğrulama ve Revizyon Analizi</div>
+        </div>
+      </div>
+      <div class="status-chip">
+        <span class="status-dot"></span>
+        <span>v3.1 • Çevrimdışı Hazır</span>
+      </div>
     </div>
-  </nav>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="nav-bar" aria-label="Modüller">
+      <div class="nav-container">
+        <button class="tab-btn active" id="btn-tab-1" onclick="switchNavTab('tab-generate', this)">
+          <span class="tab-num">1</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          <span>P&amp;P → Excel / AOI</span>
+        </button>
+        <button class="tab-btn" id="btn-tab-2" onclick="switchNavTab('tab-validate', this)">
+          <span class="tab-num">2</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          <span>Hazır Dosya ↔ Canias BOM</span>
+        </button>
+        <button class="tab-btn" id="btn-tab-3" onclick="switchNavTab('tab-pnp-verify', this)">
+          <span class="tab-num">3</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line></svg>
+          <span>Müşteri P&amp;P ↔ Hazır Dosya</span>
+        </button>
+        <button class="tab-btn" id="btn-tab-4" onclick="switchNavTab('tab-bom-compare', this)">
+          <span class="tab-num">4</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"></path><path d="M8 21H3v-5"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg>
+          <span>Eski BOM ↔ Yeni BOM</span>
+        </button>
+      </div>
+    </nav>
+  </header>
 
   <main>
     <!-- ============================================================= -->
     <!-- TAB 1: GENERATE PIPELINE -->
     <!-- ============================================================= -->
-    <div id="tab-generate" class="tab-pane active">
-      <div class="card">
-        <h2 class="card-title">1. Dosyaları Seçin</h2>
-        <p class="card-desc">Canias ERP BOM Excel dosyasını ve müşteriden gelen ham Pick & Place (.txt, .csv, .xlsx) dosyalarını yükleyin.</p>
+    <section id="tab-generate" class="tab-pane active">
+      <div class="page-head">
+        <div>
+          <span class="module-eyebrow">Modül 1</span>
+          <h1 class="page-title">Pick &amp; Place → Excel ve .AOI Üretici</h1>
+          <p class="page-desc">Canias ERP BOM ile müşteri CAD Pick &amp; Place dosyalarını eşleştirerek üretim formatında Excel ve .AOI çıktıları oluşturun.</p>
+        </div>
+      </div>
 
+      <div class="card">
         <div class="grid-2">
-          <!-- BOM Upload -->
           <div>
-            <label style="font-weight: 600; font-size: 0.88rem; margin-bottom: 0.4rem; display: block;">Canias ERP BOM Dosyası (.xlsx)</label>
+            <div class="field-header">
+              <span class="field-label">Canias ERP BOM Dosyası</span>
+              <span class="field-tag">.xlsx / .csv</span>
+            </div>
             <div class="dropzone" id="bom-dropzone">
               <input type="file" id="bom-file-input" accept=".xlsx,.csv" onchange="handleBomSelected(this.files)">
-              <div class="dropzone-icon">📋</div>
+              <div class="dz-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              </div>
               <div class="dropzone-text" id="bom-file-label">Canias BOM dosyasını sürükleyin veya seçin</div>
-              <div class="dropzone-sub">.xlsx veya .csv formatında ERP ürün ağacı</div>
+              <div class="dropzone-sub">ERP ürün ağacı dosyası</div>
             </div>
-            <div id="bom-analysis-info" style="margin-top: 0.75rem; font-size: 0.83rem;"></div>
+            <div id="bom-analysis-info" class="bom-meta-box"></div>
           </div>
 
-          <!-- P&P Upload (Append Mode) -->
           <div>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-              <label style="font-weight: 600; font-size: 0.88rem;">Pick & Place Dosyaları (Tekli veya Çoklu Alt Kart)</label>
-              <button class="btn btn-outline" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" onclick="clearPnpFiles()">Tümünü Temizle</button>
+            <div class="field-header">
+              <span class="field-label">Pick &amp; Place Dosyaları (Tekli / Çoklu Alt Kart)</span>
+              <button type="button" class="btn btn-ghost" onclick="clearPnpFiles()">Temizle</button>
             </div>
             <div class="dropzone" id="pnp-dropzone">
               <input type="file" id="pnp-files-input" multiple accept=".txt,.csv,.xlsx,.aoi,.AOI" onchange="handlePnpFilesAdded(this.files)">
-              <div class="dropzone-icon">📁</div>
-              <div class="dropzone-text" id="pnp-files-label">P&P Dosyalarını sürükleyin veya seçin (+ Ekle)</div>
-              <div class="dropzone-sub">Altium (.txt), Cadence Allegro (.xlsx), Feka (.xlsx), CSV, .AOI</div>
+              <div class="dz-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              </div>
+              <div class="dropzone-text" id="pnp-files-label">P&amp;P dosyalarını sürükleyin veya seçin</div>
+              <div class="dropzone-sub">Altium (.txt), Allegro (.xlsx), Feka (.xlsx), CSV, .AOI</div>
             </div>
             <div id="pnp-file-list" class="file-badge-list"></div>
           </div>
         </div>
 
-        <div style="margin-top: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; border-top: 1px solid var(--border); padding-top: 1.25rem;">
-          <div style="display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap;">
-            <div style="display: flex; align-items: center; gap: 0.6rem;">
-              <label style="font-weight: 600; font-size: 0.86rem;">Proje Adı:</label>
-              <input type="text" id="project-name-input" class="input-text" style="width: 200px;" value="Proje" placeholder="Örn: MAN_Lower_Lamp">
+        <div class="action-bar">
+          <div class="controls-group">
+            <div class="inline-field">
+              <label for="project-name-input">Proje Adı</label>
+              <input type="text" id="project-name-input" class="input-text" style="width: 195px;" value="Proje" placeholder="Örn: MAN_Upper_Lamp">
             </div>
-            <label style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; font-weight: 500; cursor: pointer;">
-              <input type="checkbox" id="chk-include-barcode" checked> Sütun I: Barkod (Canias Kodu)
-            </label>
-            <label style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; font-weight: 500; cursor: pointer;">
-              <input type="checkbox" id="chk-include-desc" checked> Sütun J: BOM Açıklama
+            <label class="checkbox-label">
+              <input type="checkbox" id="chk-include-desc" checked> Sütun I: BOM Açıklama
             </label>
           </div>
           <button id="btn-generate" class="btn btn-primary" onclick="startGeneration()">
-            <span>🚀 Excel ve .AOI Dosyalarını Üret</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            <span>Excel ve .AOI Üret</span>
           </button>
         </div>
       </div>
 
-      <!-- Generation Results Section -->
+      <!-- Module 1 Results -->
       <div id="generate-results" class="card" style="display: none;">
-        <h2 class="card-title" style="color: var(--primary);">✅ Üretim Başarıyla Tamamlandı!</h2>
-        <p class="card-desc">Tüm koordinatlar sabit 3 basamak (.000) olarak normalize edildi, kurallar uygulandı ve dosyalar oluşturuldu.</p>
-
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-val" id="res-top-count" style="color: #0284c7;">0</div>
-            <div class="kpi-label">Top Sayfası Dizgi</div>
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Üretim Tamamlandı</h2>
+            <p class="card-sub">Koordinatlar 3 basamak (.000) formatında normalize edildi ve tüm kural filtreleri uygulandı.</p>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-val" id="res-bottom-count" style="color: #7c3aed;">0</div>
-            <div class="kpi-label">Bottom Sayfası Dizgi</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val" id="res-skipped-count" style="color: #d97706;">0</div>
-            <div class="kpi-label">SMD Dışı (TH/Dummy)</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val" id="res-unmatched-count" style="color: #dc2626;">0</div>
-            <div class="kpi-label">BOM Dışı / DNP / TP</div>
+          <div class="download-row" style="margin-bottom: 0;">
+            <a id="btn-dl-zip" class="btn btn-primary" href="#">Tümünü İndir (.ZIP)</a>
+            <a id="btn-dl-excel" class="btn btn-outline" href="#">Final Excel (.xlsx)</a>
+            <a id="btn-dl-top-aoi" class="btn btn-outline" href="#">Top.AOI</a>
+            <a id="btn-dl-bot-aoi" class="btn btn-outline" href="#">Bottom.AOI</a>
           </div>
         </div>
 
-        <div id="gen-filter-details" style="margin-bottom: 1.25rem; font-size: 0.83rem; display: none;"></div>
-
-        <!-- Download Buttons -->
-        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
-          <a id="btn-dl-zip" class="btn btn-success" href="#">📦 Tümünü İndir (.ZIP)</a>
-          <a id="btn-dl-excel" class="btn btn-outline" href="#">📊 Son Halindeki Excel (.xlsx)</a>
-          <a id="btn-dl-top-aoi" class="btn btn-outline" href="#">⚙️ Top.AOI</a>
-          <a id="btn-dl-bot-aoi" class="btn btn-outline" href="#">⚙️ Bottom.AOI</a>
+        <div class="kpi-grid" style="margin-bottom: 1.25rem;">
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-dot info"></span><span class="kpi-label">Top Sayfası Dizgi</span></div>
+            <div class="kpi-val" id="res-top-count">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-dot purple"></span><span class="kpi-label">Bottom Sayfası Dizgi</span></div>
+            <div class="kpi-val" id="res-bottom-count">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-dot warn"></span><span class="kpi-label">SMD Dışı (TH / Dummy)</span></div>
+            <div class="kpi-val" id="res-skipped-count">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-dot danger"></span><span class="kpi-label">BOM Dışı / DNP / TP</span></div>
+            <div class="kpi-val" id="res-unmatched-count">0</div>
+          </div>
         </div>
 
-        <!-- Table Previews -->
-        <div style="display: flex; gap: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1rem;">
-          <button class="tab-btn active" style="padding: 0.5rem 1rem;" onclick="switchPreview('top')">Top Önizleme (İlk 10 Satır)</button>
-          <button class="tab-btn" style="padding: 0.5rem 1rem;" onclick="switchPreview('bot')">Bottom Önizleme (İlk 10 Satır)</button>
+        <div id="gen-filter-details" style="margin-bottom: 1.15rem; font-size: 0.82rem; display: none;"></div>
+
+        <div class="subtab-bar">
+          <button class="subtab-btn active" id="gen-sub-top" onclick="switchPreview('top', this)">Top Önizleme (İlk 10)</button>
+          <button class="subtab-btn" id="gen-sub-bot" onclick="switchPreview('bot', this)">Bottom Önizleme (İlk 10)</button>
         </div>
 
         <div id="preview-top-container" class="table-container">
           <table id="table-top-preview">
             <thead>
               <tr>
-                <th>A (RefDes)</th><th>B (Center-X)</th><th>C (Center-Y)</th><th>D (Rotation)</th>
-                <th>E (Layer)</th><th>F (Birleşik Kılıf)</th><th>G (Birleşik Tanım)</th>
-                <th>H (Canias Kodu)</th><th>I (Barkod)</th><th>J (Açıklama)</th>
+                <th>A (RefDes)</th><th>B (Center-X)</th><th>C (Center-Y)</th><th>D (Açı)</th>
+                <th>E (Layer)</th><th>F (Kılıf)</th><th>G (Tanım)</th>
+                <th>H (Canias Kodu)</th><th>I (Açıklama)</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -346,109 +1117,132 @@
           <table id="table-bot-preview">
             <thead>
               <tr>
-                <th>A (RefDes)</th><th>B (Center-X)</th><th>C (Center-Y)</th><th>D (Rotation)</th>
-                <th>E (Layer)</th><th>F (Birleşik Kılıf)</th><th>G (Birleşik Tanım)</th>
-                <th>H (Canias Kodu)</th><th>I (Barkod)</th><th>J (Açıklama)</th>
+                <th>A (RefDes)</th><th>B (Center-X)</th><th>C (Center-Y)</th><th>D (Açı)</th>
+                <th>E (Layer)</th><th>F (Kılıf)</th><th>G (Tanım)</th>
+                <th>H (Canias Kodu)</th><th>I (Açıklama)</th>
               </tr>
             </thead>
             <tbody></tbody>
           </table>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- ============================================================= -->
     <!-- TAB 2: VALIDATE EXISTING EXCEL / .AOI AGAINST BOM -->
     <!-- ============================================================= -->
-    <div id="tab-validate" class="tab-pane">
-      <div class="card">
-        <h2 class="card-title">🔍 Hazırlanmış Dosya (.xlsx / .AOI) ile Güncel Canias BOM Doğrulama</h2>
-        <p class="card-desc">Daha önceden hazırlanan Pick & Place Excel veya .AOI dosyasını güncel Canias ERP BOM ile karşılaştırarak sadece malzeme kodu revizyonlarını veya eksik/fazla referansları denetleyin.</p>
+    <section id="tab-validate" class="tab-pane">
+      <div class="page-head">
+        <div>
+          <span class="module-eyebrow">Modül 2</span>
+          <h1 class="page-title">Hazır Excel / .AOI ↔ Güncel Canias BOM Doğrulama</h1>
+          <p class="page-desc">Önceden hazırlanmış Excel veya .AOI dosyalarını güncel Canias ERP BOM ile kıyaslayarak değişen Canias kodlarını ve eksik/fazla yerleşim yerlerini denetleyin.</p>
+        </div>
+      </div>
 
+      <div class="card">
         <div class="grid-2">
-          <!-- Prepared File Upload -->
           <div>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-              <label style="font-weight: 600; font-size: 0.88rem;">Hazırlanmış Dosyalar (.xlsx, .AOI, .txt, .csv)</label>
-              <button class="btn btn-outline" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" onclick="clearValPrepFiles()">Temizle</button>
+            <div class="field-header">
+              <span class="field-label">Hazırlanmış Dosyalar (.xlsx, .AOI, .txt, .csv)</span>
+              <button type="button" class="btn btn-ghost" onclick="clearValPrepFiles()">Temizle</button>
             </div>
             <div class="dropzone" id="val-excel-dropzone">
               <input type="file" id="val-excel-input" multiple accept=".xlsx,.aoi,.AOI,.txt,.csv" onchange="handleValPrepAdded(this.files)">
-              <div class="dropzone-icon">📊</div>
-              <div class="dropzone-text" id="val-excel-label">Hazırlanmış .xlsx veya .AOI dosyalarını seçin (+ Ekle)</div>
-              <div class="dropzone-sub">Tekli Excel veya Top.AOI + Bottom.AOI dosyaları</div>
+              <div class="dz-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M9 15l2 2 4-4"></path></svg>
+              </div>
+              <div class="dropzone-text" id="val-excel-label">Hazırlanmış .xlsx veya .AOI dosyalarını seçin</div>
+              <div class="dropzone-sub">Tekli Excel veya Top.AOI + Bottom.AOI</div>
             </div>
             <div id="val-prep-file-list" class="file-badge-list"></div>
           </div>
 
-          <!-- Current BOM Upload -->
           <div>
-            <label style="font-weight: 600; font-size: 0.88rem; margin-bottom: 0.4rem; display: block;">Güncel Canias ERP BOM Dosyası (.xlsx)</label>
+            <div class="field-header">
+              <span class="field-label">Güncel Canias ERP BOM Dosyası</span>
+              <span class="field-tag">.xlsx / .csv</span>
+            </div>
             <div class="dropzone" id="val-bom-dropzone">
               <input type="file" id="val-bom-input" accept=".xlsx,.csv" onchange="handleValBomSelected(this.files)">
-              <div class="dropzone-icon">📋</div>
+              <div class="dz-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              </div>
               <div class="dropzone-text" id="val-bom-label">Güncel Canias BOM dosyasını seçin</div>
-              <div class="dropzone-sub">ERP'den indirilmiş güncel ürün ağacı</div>
+              <div class="dropzone-sub">ERP'den alınan güncel ürün ağacı</div>
             </div>
           </div>
         </div>
 
-        <div style="margin-top: 1.5rem; display: flex; align-items: center; justify-content: flex-end; border-top: 1px solid var(--border); padding-top: 1.25rem;">
+        <div class="action-bar" style="justify-content: flex-end;">
           <button id="btn-validate" class="btn btn-primary" onclick="startValidation()">
-            <span>🔍 Canias Kodu & RefDes Denetle</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <span>Canias Kodu ve RefDes Denetle</span>
           </button>
         </div>
       </div>
 
-      <!-- Validation Results Section -->
+      <!-- Module 2 Results -->
       <div id="validate-results" class="card" style="display: none;">
-        <h2 class="card-title">📊 BOM Karşılaştırma Sonuçları</h2>
-        <p class="card-desc">Hazırlanan dosya ile güncel BOM arasındaki Canias malzeme kodu değişiklikleri ve eksik referanslar listelenmiştir.</p>
-
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-val" id="val-kpi-total">0</div>
-            <div class="kpi-label">Toplam Denetlenen</div>
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">BOM Doğrulama Sonuçları</h2>
+            <p class="card-sub">Hazırlanan dosya ile güncel Canias BOM arasındaki kod değişiklikleri ve eksik/fazla referanslar.</p>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-val" id="val-kpi-accuracy" style="color: var(--primary);">%0</div>
-            <div class="kpi-label">Doğruluk Skoru</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val" id="val-kpi-matched" style="color: #16a34a;">0</div>
-            <div class="kpi-label">Birebir Uyumlu</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val" id="val-kpi-code-err" style="color: #dc2626;">0</div>
-            <div class="kpi-label">Canias Kodu Değişen</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val" id="val-kpi-missing" style="color: #ea580c;">0</div>
-            <div class="kpi-label">Dosyada Eksik RefDes</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val" id="val-kpi-extra" style="color: #d97706;">0</div>
-            <div class="kpi-label">BOM Dışı / Silinen</div>
+          <div class="download-row" style="margin-bottom: 0;">
+            <a id="btn-dl-val-report" class="btn btn-primary" href="#">Raporu İndir (.xlsx)</a>
+            <a id="btn-dl-val-repaired" class="btn btn-success" href="#">Düzeltilmiş Excel (.xlsx)</a>
+            <a id="btn-dl-val-zip" class="btn btn-outline" href="#">Düzeltilmiş Paket (.ZIP)</a>
           </div>
         </div>
 
-        <!-- Action Buttons -->
-        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
-          <a id="btn-dl-val-report" class="btn btn-primary" href="#">📑 Karşılaştırma Raporunu İndir (.xlsx)</a>
-          <a id="btn-dl-val-repaired" class="btn btn-success" href="#">🪄 Güncel BOM'a Göre Düzeltilmiş Excel'i İndir (.xlsx)</a>
-          <a id="btn-dl-val-zip" class="btn btn-outline" href="#">📦 Düzeltilmiş Excel + .AOI Dosyalarını İndir (.ZIP)</a>
+        <div class="results-hero">
+          <div class="score-card">
+            <div class="score-ring-wrap">
+              <svg viewBox="0 0 100 100">
+                <circle class="score-ring-bg" cx="50" cy="50" r="42"></circle>
+                <circle class="score-ring-fg" id="val-ring-fg" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
+              </svg>
+              <div class="score-ring-val" id="val-kpi-accuracy">%0</div>
+            </div>
+            <div class="score-label">Doğruluk Skoru</div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-dot"></span><span class="kpi-label">Toplam Denetlenen</span></div>
+              <div class="kpi-val" id="val-kpi-total">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-dot ok"></span><span class="kpi-label">Birebir Uyumlu</span></div>
+              <div class="kpi-val" id="val-kpi-matched">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-dot danger"></span><span class="kpi-label">Canias Kodu Değişen</span></div>
+              <div class="kpi-val" id="val-kpi-code-err">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-dot warn"></span><span class="kpi-label">Dosyada Eksik</span></div>
+              <div class="kpi-val" id="val-kpi-missing">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-dot info"></span><span class="kpi-label">BOM Dışı / Fazla</span></div>
+              <div class="kpi-val" id="val-kpi-extra">0</div>
+            </div>
+          </div>
         </div>
 
-        <!-- Filter & Search Controls -->
-        <div class="search-bar">
-          <input type="text" id="val-search-input" class="input-text" placeholder="Yerleşim Yeri (RefDes) veya Malzeme Kodu ile filtrele..." oninput="renderValidationTable()">
-        </div>
-
-        <div class="filter-pills">
-          <button class="filter-btn active" onclick="setValFilter('ALL', this)">Tümü (<span id="count-all">0</span>)</button>
-          <button class="filter-btn" onclick="setValFilter('CANIAS_KODU', this)">Canias Kodu Değişenler (<span id="count-code">0</span>)</button>
-          <button class="filter-btn" onclick="setValFilter('EKSIK_REFDES', this)">Dosyada Eksikler (<span id="count-eksik">0</span>)</button>
-          <button class="filter-btn" onclick="setValFilter('FAZLA_REFDES', this)">BOM Dışı / Fazlalar</button>
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="val-search-input" class="input-text" placeholder="RefDes veya malzeme kodu ara..." oninput="renderValidationTable()">
+          </div>
+          <div class="filter-pills">
+            <button class="filter-btn active" onclick="setValFilter('ALL', this)">Tümü (<span id="count-all">0</span>)</button>
+            <button class="filter-btn" onclick="setValFilter('CANIAS_KODU', this)">Kod Değişen (<span id="count-code">0</span>)</button>
+            <button class="filter-btn" onclick="setValFilter('EKSIK_REFDES', this)">Eksikler (<span id="count-eksik">0</span>)</button>
+            <button class="filter-btn" onclick="setValFilter('FAZLA_REFDES', this)">BOM Dışı</button>
+          </div>
         </div>
 
         <div class="table-container">
@@ -456,12 +1250,12 @@
             <thead>
               <tr>
                 <th>Durum</th>
-                <th>Sayfa / Katman</th>
+                <th>Katman</th>
                 <th>Yerleşim Yeri</th>
                 <th>Kategori</th>
-                <th>Hata / Fark Nedeni</th>
-                <th>Dosyadaki Mevcut Değer</th>
-                <th>Güncel Canias BOM Değeri</th>
+                <th>Açıklama</th>
+                <th>Dosyadaki Değer</th>
+                <th>Güncel BOM Değeri</th>
                 <th>Satır</th>
               </tr>
             </thead>
@@ -469,124 +1263,147 @@
           </table>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- ============================================================= -->
     <!-- TAB 3: CUSTOMER RAW P&P <-> PREPARED .AOI / EXCEL VERIFICATION -->
     <!-- ============================================================= -->
-    <div id="tab-pnp-verify" class="tab-pane">
-      <div class="card">
-        <h2 class="card-title">⚖️ Müşteri Ham P&P <-> Bizim Hazırladığımız Dosya Karşılaştırması</h2>
-        <p class="card-desc">Müşteriden gelen ham Pick & Place dosyası ile bizim hazırladığımız .AOI veya Excel dosyasını satır satır kıyaslayarak X/Y koordinatlarının, açıların, katmanların ve tüm referansların hatasız aktarılıp aktarılmadığını denetleyin.</p>
+    <section id="tab-pnp-verify" class="tab-pane">
+      <div class="page-head">
+        <div>
+          <span class="module-eyebrow">Modül 3</span>
+          <h1 class="page-title">Müşteri P&amp;P ↔ Hazırlanan .AOI / Excel Kıyaslama</h1>
+          <p class="page-desc">Müşteri ham CAD verilerinin hazırladığımız .AOI veya Excel dosyalarına doğru X/Y koordinatları, açılar ve katmanlarla aktarılıp aktarılmadığını denetleyin.</p>
+        </div>
+      </div>
 
+      <div class="card">
         <div class="grid-3">
-          <!-- Customer P&P Upload -->
           <div>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-              <label style="font-weight: 600; font-size: 0.88rem;">1. Müşteri Ham P&P Dosyaları</label>
-              <button class="btn btn-outline" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" onclick="clearMod3CustFiles()">Temizle</button>
+            <div class="field-header">
+              <span class="field-label">1. Müşteri Ham P&amp;P</span>
+              <button type="button" class="btn btn-ghost" onclick="clearMod3CustFiles()">Temizle</button>
             </div>
             <div class="dropzone" id="m3-cust-dropzone">
               <input type="file" id="m3-cust-input" multiple accept=".txt,.csv,.xlsx" onchange="handleMod3CustAdded(this.files)">
-              <div class="dropzone-icon">📁</div>
-              <div class="dropzone-text" id="m3-cust-label">Müşteri P&P dosyalarını seçin (+ Ekle)</div>
+              <div class="dz-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              </div>
+              <div class="dropzone-text" id="m3-cust-label">Müşteri P&amp;P dosyalarını seçin</div>
               <div class="dropzone-sub">Ham CAD dosyaları (.txt, .xlsx, .csv)</div>
             </div>
             <div id="m3-cust-list" class="file-badge-list"></div>
           </div>
 
-          <!-- Our Prepared File Upload -->
           <div>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-              <label style="font-weight: 600; font-size: 0.88rem;">2. Bizim Hazırladığımız Dosyalar</label>
-              <button class="btn btn-outline" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" onclick="clearMod3PrepFiles()">Temizle</button>
+            <div class="field-header">
+              <span class="field-label">2. Bizim Hazırladığımız</span>
+              <button type="button" class="btn btn-ghost" onclick="clearMod3PrepFiles()">Temizle</button>
             </div>
             <div class="dropzone" id="m3-prep-dropzone">
               <input type="file" id="m3-prep-input" multiple accept=".xlsx,.aoi,.AOI,.txt" onchange="handleMod3PrepAdded(this.files)">
-              <div class="dropzone-icon">⚙️</div>
-              <div class="dropzone-text" id="m3-prep-label">Hazırladığımız .AOI veya Excel'i seçin</div>
+              <div class="dz-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+              </div>
+              <div class="dropzone-text" id="m3-prep-label">Hazırlanan .AOI veya Excel seçin</div>
               <div class="dropzone-sub">Top.AOI, Bottom.AOI veya Final.xlsx</div>
             </div>
             <div id="m3-prep-list" class="file-badge-list"></div>
           </div>
 
-          <!-- Optional BOM Upload -->
           <div>
-            <label style="font-weight: 600; font-size: 0.88rem; margin-bottom: 0.4rem; display: block;">3. Canias ERP BOM (Opsiyonel)</label>
+            <div class="field-header">
+              <span class="field-label">3. Canias BOM</span>
+              <span class="field-tag">Opsiyonel</span>
+            </div>
             <div class="dropzone" id="m3-bom-dropzone">
               <input type="file" id="m3-bom-input" accept=".xlsx,.csv" onchange="handleMod3BomSelected(this.files)">
-              <div class="dropzone-icon">📋</div>
+              <div class="dz-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+              </div>
               <div class="dropzone-text" id="m3-bom-label">BOM dosyasını seçin (İsteğe bağlı)</div>
-              <div class="dropzone-sub">TH/Dummy malzemeleri doğru ayırt etmek için</div>
+              <div class="dropzone-sub">TH / Dummy / DNP filtrelemesi için</div>
             </div>
-            <div id="m3-bom-info" style="margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-muted);"></div>
+            <div id="m3-bom-info" class="bom-meta-box"></div>
           </div>
         </div>
 
-        <div style="margin-top: 1.5rem; display: flex; align-items: center; justify-content: flex-end; border-top: 1px solid var(--border); padding-top: 1.25rem;">
+        <div class="action-bar" style="justify-content: flex-end;">
           <button id="btn-verify-pnp" class="btn btn-primary" onclick="startPnpVerification()">
-            <span>⚖️ Müşteri P&P ile Hazırlanan Dosyaları Karşılaştır</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Müşteri P&amp;P ile Karşılaştır</span>
           </button>
         </div>
       </div>
 
-      <!-- Module 3 Results Section -->
+      <!-- Module 3 Results -->
       <div id="pnp-verify-results" class="card" style="display: none;">
-        <h2 class="card-title">📊 Müşteri P&P Aktarım Denetim Sonuçları</h2>
-        <p class="card-desc">Müşteri ham verilerinin dosyalarımıza eksiksiz ve birebir aynı koordinatlarla geçip geçmediği aşağıda listelenmiştir.</p>
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Müşteri P&amp;P Aktarım Denetim Sonuçları</h2>
+            <p class="card-sub">Koordinat, açı, katman ve referans bütünlüğü karşılaştırması.</p>
+          </div>
+          <a id="btn-dl-pnp-report" class="btn btn-primary" href="#">Karşılaştırma Raporu (.xlsx)</a>
+        </div>
 
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-val" id="m3-kpi-total-cust">0</div>
-            <div class="kpi-label">Müşteri P&P Komponent</div>
+        <div class="results-hero">
+          <div class="score-card">
+            <div class="score-ring-wrap">
+              <svg viewBox="0 0 100 100">
+                <circle class="score-ring-bg" cx="50" cy="50" r="42"></circle>
+                <circle class="score-ring-fg" id="m3-ring-fg" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
+              </svg>
+              <div class="score-ring-val" id="m3-kpi-accuracy">%0</div>
+            </div>
+            <div class="score-label">Aktarım Doğruluğu</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-val" id="m3-kpi-accuracy" style="color: var(--primary);">%0</div>
-            <div class="kpi-label">Aktarım Doğruluk Skoru</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val" id="m3-kpi-matched" style="color: #16a34a;">0</div>
-            <div class="kpi-label">Birebir Hatasız Aktarılan</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val" id="m3-kpi-coord-err" style="color: #dc2626;">0</div>
-            <div class="kpi-label">Koordinat (X/Y) Hatası</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val" id="m3-kpi-rot-err" style="color: #d97706;">0</div>
-            <div class="kpi-label">Açı (Rotation) Hatası</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val" id="m3-kpi-layer-err" style="color: #ea580c;">0</div>
-            <div class="kpi-label">Katman (Top/Bot) Hatası</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val" id="m3-kpi-missing" style="color: #dc2626;">0</div>
-            <div class="kpi-label">Hazırlanan Dosyada Eksik</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-val" id="m3-kpi-skipped" style="color: #64748b;">0</div>
-            <div class="kpi-label">SMD Dışı (Doğru Elenen)</div>
+
+          <div class="kpi-grid-4">
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-dot"></span><span class="kpi-label">Müşteri Komponent</span></div>
+              <div class="kpi-val" id="m3-kpi-total-cust">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-dot ok"></span><span class="kpi-label">Birebir Hatasız</span></div>
+              <div class="kpi-val" id="m3-kpi-matched">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-dot danger"></span><span class="kpi-label">Koordinat (X/Y)</span></div>
+              <div class="kpi-val" id="m3-kpi-coord-err">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-dot warn"></span><span class="kpi-label">Açı (Rotation)</span></div>
+              <div class="kpi-val" id="m3-kpi-rot-err">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-dot warn"></span><span class="kpi-label">Katman (Top/Bot)</span></div>
+              <div class="kpi-val" id="m3-kpi-layer-err">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-dot danger"></span><span class="kpi-label">Dosyada Eksik</span></div>
+              <div class="kpi-val" id="m3-kpi-missing">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-dot info"></span><span class="kpi-label">SMD Dışı (Elenen)</span></div>
+              <div class="kpi-val" id="m3-kpi-skipped">0</div>
+            </div>
           </div>
         </div>
 
-        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
-          <a id="btn-dl-pnp-report" class="btn btn-primary" href="#">📑 P&P Karşılaştırma Raporunu İndir (.xlsx)</a>
-        </div>
-
-        <!-- Filter & Search Controls -->
-        <div class="search-bar">
-          <input type="text" id="m3-search-input" class="input-text" placeholder="Yerleşim Yeri (RefDes), Koordinat veya Hata Nedeni ile filtrele..." oninput="renderMod3Table()">
-        </div>
-
-        <div class="filter-pills">
-          <button class="filter-btn active" onclick="setMod3Filter('ALL', this)">Tümü (<span id="m3-count-all">0</span>)</button>
-          <button class="filter-btn" onclick="setMod3Filter('HATA', this)">Yalnızca Hatalar (<span id="m3-count-hata">0</span>)</button>
-          <button class="filter-btn" onclick="setMod3Filter('COORD', this)">Koordinat Hataları (<span id="m3-count-coord">0</span>)</button>
-          <button class="filter-btn" onclick="setMod3Filter('ROTATION', this)">Açı Hataları (<span id="m3-count-rot">0</span>)</button>
-          <button class="filter-btn" onclick="setMod3Filter('KATMAN', this)">Katman/Yüzey Hataları</button>
-          <button class="filter-btn" onclick="setMod3Filter('EKSIK_REFDES', this)">Unutulan / Eksikler</button>
-          <button class="filter-btn" onclick="setMod3Filter('SMD_DISI', this)">SMD Dışı (Doğru Elenenler)</button>
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="m3-search-input" class="input-text" placeholder="RefDes, koordinat veya neden ara..." oninput="renderMod3Table()">
+          </div>
+          <div class="filter-pills">
+            <button class="filter-btn active" onclick="setMod3Filter('ALL', this)">Tümü (<span id="m3-count-all">0</span>)</button>
+            <button class="filter-btn" onclick="setMod3Filter('HATA', this)">Hatalar (<span id="m3-count-hata">0</span>)</button>
+            <button class="filter-btn" onclick="setMod3Filter('COORD', this)">Koordinat (<span id="m3-count-coord">0</span>)</button>
+            <button class="filter-btn" onclick="setMod3Filter('ROTATION', this)">Açı (<span id="m3-count-rot">0</span>)</button>
+            <button class="filter-btn" onclick="setMod3Filter('KATMAN', this)">Katman</button>
+            <button class="filter-btn" onclick="setMod3Filter('EKSIK_REFDES', this)">Eksikler</button>
+            <button class="filter-btn" onclick="setMod3Filter('SMD_DISI', this)">SMD Dışı</button>
+          </div>
         </div>
 
         <div class="table-container">
@@ -597,25 +1414,305 @@
                 <th>Katman</th>
                 <th>Yerleşim Yeri</th>
                 <th>Kategori</th>
-                <th>Hata / Fark Nedeni</th>
-                <th>Müşteri P&P Değeri</th>
-                <th>Hazırlanan Dosya Değeri</th>
-                <th>Müşteri Dosyası</th>
+                <th>Açıklama</th>
+                <th>Müşteri P&amp;P</th>
+                <th>Hazırlanan Dosya</th>
+                <th>Kaynak Dosya</th>
               </tr>
             </thead>
             <tbody id="m3-diff-tbody"></tbody>
           </table>
         </div>
       </div>
-    </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- TAB 4: OLD BOM <-> NEW BOM REVISION COMPARISON -->
+    <!-- ============================================================= -->
+    <section id="tab-bom-compare" class="tab-pane">
+      <div class="page-head">
+        <div>
+          <span class="module-eyebrow">Modül 4</span>
+          <h1 class="page-title">Eski BOM ↔ Yeni BOM Revizyon Karşılaştırma</h1>
+          <p class="page-desc">Önceki BOM ile yeni revizyon BOM dosyasını karşılaştırarak malzeme kodu değişikliklerini, eklenen/silinen yerleşim yerlerini, miktar, MPN ve açıklama farklarını anında görün.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="grid-2-swap">
+          <!-- Old BOM -->
+          <div>
+            <div class="field-header">
+              <span class="field-label">
+                <span>Eski (Önceki) BOM</span>
+                <span class="field-tag field-tag-old">Referans</span>
+              </span>
+              <button type="button" class="btn btn-ghost" id="m4-clear-old" style="display:none;" onclick="clearMod4Bom('old')">Temizle</button>
+            </div>
+            <div class="dropzone" id="m4-old-bom-dropzone">
+              <input type="file" id="m4-old-bom-input" accept=".xlsx,.csv" onchange="handleMod4BomSelected('old', this.files)">
+              <div class="dz-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              </div>
+              <div class="dropzone-text" id="m4-old-bom-label">Eski BOM dosyasını sürükleyin veya seçin</div>
+              <div class="dropzone-sub">.xlsx veya .csv formatında önceki revizyon BOM</div>
+            </div>
+            <div id="m4-old-bom-info" class="bom-meta-box"></div>
+          </div>
+
+          <!-- Swap Button -->
+          <div class="swap-col">
+            <button type="button" class="btn-swap" title="Eski ve Yeni BOM'u Yer Değiştir" onclick="swapMod4Boms()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+            </button>
+          </div>
+
+          <!-- New BOM -->
+          <div>
+            <div class="field-header">
+              <span class="field-label">
+                <span>Yeni (Güncel) BOM</span>
+                <span class="field-tag field-tag-new">Güncel</span>
+              </span>
+              <button type="button" class="btn btn-ghost" id="m4-clear-new" style="display:none;" onclick="clearMod4Bom('new')">Temizle</button>
+            </div>
+            <div class="dropzone" id="m4-new-bom-dropzone">
+              <input type="file" id="m4-new-bom-input" accept=".xlsx,.csv" onchange="handleMod4BomSelected('new', this.files)">
+              <div class="dz-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+              </div>
+              <div class="dropzone-text" id="m4-new-bom-label">Yeni BOM dosyasını sürükleyin veya seçin</div>
+              <div class="dropzone-sub">.xlsx veya .csv formatında güncel revizyon BOM</div>
+            </div>
+            <div id="m4-new-bom-info" class="bom-meta-box"></div>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <div class="controls-group">
+            <div class="inline-field">
+              <label for="m4-project-name">Rapor Adı</label>
+              <input type="text" id="m4-project-name" class="input-text" style="width: 215px;" value="BOM_Revizyon" placeholder="Örn: UpperLamp_Rev01_vs_Rev02">
+            </div>
+            <label class="checkbox-label">
+              <input type="checkbox" id="m4-only-smd"> Yalnızca SMD kalemleri karşılaştır (TH / Sarf / Dummy hariç)
+            </label>
+          </div>
+          <button id="btn-compare-boms" class="btn btn-primary" onclick="startBomComparison()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"></path><path d="M8 21H3v-5"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg>
+            <span>BOM'ları Karşılaştır</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Module 4 Results -->
+      <div id="bom-compare-results" class="card" style="display: none;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">BOM Revizyon Karşılaştırma Sonuçları</h2>
+            <p class="card-sub" id="m4-result-subtitle">Eski BOM ile Yeni BOM arasındaki tüm değişiklikler.</p>
+          </div>
+          <a id="btn-dl-bom-compare-report" class="btn btn-primary" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>Excel Fark Raporu İndir (.xlsx)</span>
+          </a>
+        </div>
+
+        <div class="results-hero">
+          <div class="score-card">
+            <div class="score-ring-wrap">
+              <svg viewBox="0 0 100 100">
+                <circle class="score-ring-bg" cx="50" cy="50" r="42"></circle>
+                <circle class="score-ring-fg" id="m4-ring-fg" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
+              </svg>
+              <div class="score-ring-val" id="m4-kpi-accuracy">%100</div>
+            </div>
+            <div class="score-label">Uyum / Doğruluk Oranı</div>
+          </div>
+
+          <div class="kpi-grid-3">
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-dot"></span><span class="kpi-label">Karşılaştırılan Birim</span></div>
+              <div class="kpi-val" id="m4-kpi-total">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-dot ok"></span><span class="kpi-label">Birebir Aynı</span></div>
+              <div class="kpi-val" id="m4-kpi-unchanged">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-dot danger"></span><span class="kpi-label">Malzeme Kodu Değişen</span></div>
+              <div class="kpi-val" id="m4-kpi-code-chg">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-dot info"></span><span class="kpi-label">Yeni Eklenen</span></div>
+              <div class="kpi-val" id="m4-kpi-added">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-dot danger"></span><span class="kpi-label">Silinen / Kaldırılan</span></div>
+              <div class="kpi-val" id="m4-kpi-removed">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-dot warn"></span><span class="kpi-label">Miktar / MPN / Açıklama</span></div>
+              <div class="kpi-val" id="m4-kpi-meta">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="m4-identical-banner" class="banner-success" style="display: none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+          <span>İki BOM dosyası birebir aynı — Eski BOM ile Yeni BOM arasında hiçbir değişiklik tespit edilmedi.</span>
+        </div>
+
+        <div class="subtab-bar">
+          <button class="subtab-btn active" id="m4-subtab-diffs" onclick="switchMod4View('diffs')">
+            Fark Detayları (<span id="m4-tab-diff-count">0</span>)
+          </button>
+          <button class="subtab-btn" id="m4-subtab-codes" onclick="switchMod4View('codes')">
+            Malzeme Kodu Özeti (<span id="m4-tab-code-count">0</span>)
+          </button>
+        </div>
+
+        <!-- Sub-view 1: Detailed Differences -->
+        <div id="m4-view-diffs">
+          <div class="toolbar">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="m4-search-input" class="input-text" placeholder="RefDes, Canias kodu, MPN veya açıklama ara..." oninput="renderMod4Table()">
+            </div>
+            <div class="filter-pills">
+              <button class="filter-btn active" onclick="setMod4Filter('ALL', this)">Tümü (<span id="m4-count-all">0</span>)</button>
+              <button class="filter-btn" onclick="setMod4Filter('KOD_DEGISIMI', this)">Kod Değişen (<span id="m4-count-code">0</span>)</button>
+              <button class="filter-btn" onclick="setMod4Filter('EKLENEN', this)">Eklenen (<span id="m4-count-added">0</span>)</button>
+              <button class="filter-btn" onclick="setMod4Filter('SILINEN', this)">Silinen (<span id="m4-count-removed">0</span>)</button>
+              <button class="filter-btn" onclick="setMod4Filter('SMD_DURUM_DEGISIMI', this)">SMD Durumu (<span id="m4-count-smd">0</span>)</button>
+              <button class="filter-btn" onclick="setMod4Filter('METADATA', this)">Miktar / MPN / Açıklama (<span id="m4-count-meta">0</span>)</button>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table id="table-mod4-differences">
+              <thead>
+                <tr>
+                  <th>Durum</th>
+                  <th>Yerleşim Yeri</th>
+                  <th>Canias Kodu</th>
+                  <th>Kategori</th>
+                  <th>Değişiklik Açıklaması</th>
+                  <th>Eski BOM</th>
+                  <th>Yeni BOM</th>
+                  <th>Kalem</th>
+                </tr>
+              </thead>
+              <tbody id="m4-diff-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sub-view 2: Stock-Code Summary -->
+        <div id="m4-view-codes" style="display: none;">
+          <div class="toolbar">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="m4-code-search-input" class="input-text" placeholder="Canias kodu, RefDes veya not ara..." oninput="renderMod4CodeTable()">
+            </div>
+          </div>
+          <div class="table-container">
+            <table id="table-mod4-codes">
+              <thead>
+                <tr>
+                  <th>Durum</th>
+                  <th>Canias Kodu</th>
+                  <th>SMD</th>
+                  <th>Eski Miktar</th>
+                  <th>Yeni Miktar</th>
+                  <th>Fark</th>
+                  <th>Eklenen RefDes</th>
+                  <th>Silinen RefDes</th>
+                  <th>Özet Not</th>
+                </tr>
+              </thead>
+              <tbody id="m4-code-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
-    <p>DEKA Elektronik Üretim Hizmetleri & NPI Otomasyon Mühendisliği • Uçtan Uca Pick & Place & BOM Entegrasyon Portalı</p>
+    DEKA Elektronik Üretim Hizmetleri • NPI Otomasyon Mühendisliği — Pick &amp; Place, AOI ve Canias BOM Entegrasyon Portalı
   </footer>
 
   <script>
-    // Tab switching
+    // =============================================================
+    // SHARED UTILITIES: TOAST, ESCAPE, SCORE RING, DRAG & DROP
+    // =============================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'info') {
+      const stack = document.getElementById('toast-stack');
+      const el = document.createElement('div');
+      el.className = `toast toast-${type}`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span><button class="toast-close" onclick="this.parentElement.remove()">×</button>`;
+      stack.appendChild(el);
+      setTimeout(() => { if (el.parentElement) el.remove(); }, 5000);
+    }
+
+    function updateScoreRing(ringId, percent) {
+      const el = document.getElementById(ringId);
+      if (!el) return;
+      const p = Math.max(0, Math.min(100, Number(percent) || 0));
+      const circumference = 2 * Math.PI * 42;
+      el.style.strokeDashoffset = (circumference * (1 - p / 100)).toFixed(2);
+      if (p >= 98) el.style.stroke = '#16a34a';
+      else if (p >= 90) el.style.stroke = '#0d746d';
+      else if (p >= 75) el.style.stroke = '#d97706';
+      else el.style.stroke = '#dc2626';
+    }
+
+    function formatCategoryLabel(cat) {
+      const map = {
+        'KOD_DEGISIMI': 'Kod Değişimi',
+        'EKLENEN_REFDES': 'Eklenen RefDes',
+        'SILINEN_REFDES': 'Silinen RefDes',
+        'SMD_DURUM_DEGISIMI': 'SMD Durumu',
+        'EKLENEN_KALEM': 'Eklenen Kalem',
+        'SILINEN_KALEM': 'Silinen Kalem',
+        'MIKTAR_DEGISIMI': 'Miktar Değişimi',
+        'MPN_DEGISIMI': 'MPN Değişimi',
+        'ACIKLAMA_DEGISIMI': 'Açıklama Değişimi',
+        'ALTERNATIF_DEGISIMI': 'Alternatif',
+        'CANIAS_KODU': 'Canias Kodu',
+        'EKSIK_REFDES': 'Eksik RefDes',
+        'FAZLA_REFDES': 'Fazla RefDes',
+        'X_KOORDINAT': 'X Koordinat',
+        'Y_KOORDINAT': 'Y Koordinat',
+        'ROTATION': 'Açı (Rotation)',
+        'KATMAN': 'Katman',
+        'SMD_DISI': 'SMD Dışı',
+        'PANEL_OFFSET': 'Panel Ofseti'
+      };
+      return map[cat] || cat;
+    }
+
+    // Wire real drag-and-drop highlight feedback to every .dropzone
+    document.querySelectorAll('.dropzone').forEach(dz => {
+      ['dragenter', 'dragover'].forEach(ev => {
+        dz.addEventListener(ev, () => dz.classList.add('dragover'));
+      });
+      ['dragleave', 'drop'].forEach(ev => {
+        dz.addEventListener(ev, () => dz.classList.remove('dragover'));
+      });
+    });
+
     function switchNavTab(tabId, btn) {
       document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.nav-container .tab-btn').forEach(el => el.classList.remove('active'));
@@ -623,16 +1720,11 @@
       btn.classList.add('active');
     }
 
-    function switchPreview(side) {
-      if (side === 'top') {
-        document.getElementById('preview-top-container').style.display = 'block';
-        document.getElementById('preview-bot-container').style.display = 'none';
-      } else {
-        document.getElementById('preview-top-container').style.display = 'none';
-        document.getElementById('preview-bot-container').style.display = 'block';
-      }
-      event.target.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      event.target.classList.add('active');
+    function switchPreview(side, btnEl) {
+      document.getElementById('preview-top-container').style.display = side === 'top' ? 'block' : 'none';
+      document.getElementById('preview-bot-container').style.display = side === 'bot' ? 'block' : 'none';
+      document.getElementById('gen-sub-top').classList.toggle('active', side === 'top');
+      document.getElementById('gen-sub-bot').classList.toggle('active', side === 'bot');
     }
 
     // =============================================================
@@ -646,12 +1738,13 @@
       if (!files.length) return;
       selectedBomFile = files[0];
       document.getElementById('bom-file-label').textContent = selectedBomFile.name;
-      
+      document.getElementById('bom-dropzone').classList.add('has-file');
+
       const formData = new FormData();
       formData.append('bom_file', selectedBomFile);
-      
+
       const infoBox = document.getElementById('bom-analysis-info');
-      infoBox.innerHTML = '<em>BOM analiz ediliyor ve kart önekleri taranıyor...</em>';
+      infoBox.innerHTML = '<div class="meta-pill-box">BOM analiz ediliyor...</div>';
 
       fetch('/api/analyze-bom', { method: 'POST', body: formData })
         .then(r => r.json())
@@ -659,20 +1752,20 @@
           if (data.success) {
             detectedBomPrefixes = data.detected_prefixes || {};
             const pfxKeys = Object.keys(detectedBomPrefixes);
-            let pfxBadges = pfxKeys.map(k => `<span class="pill pill-teal">${k}</span>`).join(' ');
+            const pfxBadges = pfxKeys.map(k => `<span class="pill pill-teal" style="margin:2px 2px 0 0;">${escapeHtml(k)}</span>`).join(' ');
             infoBox.innerHTML = `
-              <div style="background: #f0fdfa; border: 1px solid #ccfbf1; padding: 0.6rem; border-radius: 0.375rem;">
-                <strong>✓ BOM Başarıyla Okundu:</strong> ${data.smd_item_count} SMD kalem (${data.smd_ref_count} RefDes) • ${data.non_smd_count} SMD Dışı (TH/Sarf/Dummy).<br>
-                ${pfxKeys.length > 0 ? `<strong>Tespit Edilen Kart Önekleri:</strong> ${pfxBadges}` : '<em>Tekli kart yapısı (BOM öneksiz).</em>'}
+              <div class="meta-pill-box ok">
+                <strong>BOM Okundu:</strong> ${data.smd_item_count} SMD kalem (${data.smd_ref_count} RefDes) • ${data.non_smd_count} SMD Dışı.<br>
+                ${pfxKeys.length > 0 ? `<strong>Kart Önekleri:</strong> ${pfxBadges}` : 'Tekli kart yapısı (öneksiz).'}
               </div>
             `;
             renderPnpFileList();
           } else {
-            infoBox.innerHTML = `<span style="color: var(--error-text);">Hata: ${data.detail}</span>`;
+            infoBox.innerHTML = `<div class="meta-pill-box err">Hata: ${escapeHtml(data.detail || 'BOM okunamadı')}</div>`;
           }
         })
         .catch(err => {
-          infoBox.innerHTML = `<span style="color: var(--error-text);">Analiz hatası: ${err.message}</span>`;
+          infoBox.innerHTML = `<div class="meta-pill-box err">Analiz hatası: ${escapeHtml(err.message)}</div>`;
         });
     }
 
@@ -683,29 +1776,32 @@
           selectedPnpFiles.push(f);
         }
       }
-      document.getElementById('pnp-files-label').textContent = `${selectedPnpFiles.length} P&P dosyası eklendi (+ Ekle)`;
+      document.getElementById('pnp-files-label').textContent = `${selectedPnpFiles.length} P&P dosyası seçildi (+ Ekle)`;
+      document.getElementById('pnp-dropzone').classList.toggle('has-file', selectedPnpFiles.length > 0);
       renderPnpFileList();
     }
 
     function removePnpFile(idx) {
       selectedPnpFiles.splice(idx, 1);
-      document.getElementById('pnp-files-label').textContent = selectedPnpFiles.length ? `${selectedPnpFiles.length} P&P dosyası seçili` : 'P&P Dosyalarını sürükleyin veya seçin (+ Ekle)';
+      document.getElementById('pnp-files-label').textContent = selectedPnpFiles.length
+        ? `${selectedPnpFiles.length} P&P dosyası seçili`
+        : 'P&P dosyalarını sürükleyin veya seçin';
+      document.getElementById('pnp-dropzone').classList.toggle('has-file', selectedPnpFiles.length > 0);
       renderPnpFileList();
     }
 
     function clearPnpFiles() {
       selectedPnpFiles = [];
-      document.getElementById('pnp-files-label').textContent = 'P&P Dosyalarını sürükleyin veya seçin (+ Ekle)';
+      document.getElementById('pnp-files-input').value = '';
+      document.getElementById('pnp-files-label').textContent = 'P&P dosyalarını sürükleyin veya seçin';
+      document.getElementById('pnp-dropzone').classList.remove('has-file');
       renderPnpFileList();
     }
 
     function suggestPrefixFrontend(filename) {
       const knownPfxs = Object.keys(detectedBomPrefixes).map(k => k.toUpperCase());
-      
-      // If BOM has no prefixes, check if this is single file or TOP/BOT pair
       if (knownPfxs.length === 0) {
         if (selectedPnpFiles.length <= 1) return '';
-        // If 2 files are TOP and BOT of the same board, NO prefix
         const stems = selectedPnpFiles.map(f => f.name.replace(/\.[^.]+$/, '').toUpperCase().replace(/\b(TOP|BOT|BOTTOM|T|B)\b/g, '').replace(/[_\-\s]+/g, ''));
         if (stems.length === 2 && stems[0] === stems[1]) return '';
       }
@@ -714,7 +1810,6 @@
       const rawTokens = base.split(/[_\-\s]+/).filter(Boolean);
       const rawTokensUpper = rawTokens.map(t => t.toUpperCase());
 
-      // Direct exact match of any token against knownPfxs
       for (const tokUp of rawTokensUpper) {
         if (knownPfxs.includes(tokUp)) return tokUp;
       }
@@ -722,11 +1817,8 @@
       const hasL = knownPfxs.some(p => p.endsWith('L'));
       const hasR = knownPfxs.some(p => p.endsWith('R'));
       let fileSide = null;
-      if (hasL && rawTokensUpper.some(t => ['LEFT', 'LH', 'SOL', 'L'].includes(t))) {
-        fileSide = 'L';
-      } else if (hasR && rawTokensUpper.some(t => ['RIGHT', 'RH', 'SAG', 'SAĞ', 'R'].includes(t))) {
-        fileSide = 'R';
-      }
+      if (hasL && rawTokensUpper.some(t => ['LEFT', 'LH', 'SOL', 'L'].includes(t))) fileSide = 'L';
+      else if (hasR && rawTokensUpper.some(t => ['RIGHT', 'RH', 'SAG', 'SAĞ', 'R'].includes(t))) fileSide = 'R';
 
       for (const tok of rawTokens) {
         const spaced = tok.replace(/(FOG|STOP|TAIL|TURN|REV|MAIN|LAMP|UPPER|LOWER|REAR|FRONT|LEFT|RIGHT)/gi, ' $1 ');
@@ -737,9 +1829,7 @@
           .join('');
         if (!acro) continue;
 
-        if (fileSide && knownPfxs.includes(acro + fileSide)) {
-          return acro + fileSide;
-        }
+        if (fileSide && knownPfxs.includes(acro + fileSide)) return acro + fileSide;
         if (knownPfxs.includes(acro)) return acro;
         if (knownPfxs.includes(acro + 'L')) return acro + 'L';
         if (knownPfxs.includes(acro + 'R')) return acro + 'R';
@@ -751,7 +1841,6 @@
       for (const pfx of knownPfxs) {
         if (new RegExp(`(?:^|[_\\-\\s])${pfx}(?:$|[_\\-\\s])`, 'i').test(base)) return pfx;
       }
-
       return '';
     }
 
@@ -765,11 +1854,11 @@
         item.className = 'file-badge-item';
         const suggested = suggestPrefixFrontend(file.name);
         item.innerHTML = `
-          <div class="fname" title="${file.name}">📄 ${file.name}</div>
-          <div style="display: flex; align-items: center; gap: 0.4rem;">
-            <label style="font-size: 0.75rem; color: var(--text-muted);">Önek:</label>
-            <input type="text" class="prefix-input" id="pfx-input-${idx}" value="${suggested}" placeholder="Yok">
-            <button class="btn-remove" title="Kaldır" onclick="removePnpFile(${idx})">×</button>
+          <div class="fname" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</div>
+          <div style="display:flex;align-items:center;gap:0.4rem;">
+            <label style="font-size:0.72rem;color:var(--ink-muted);">Önek</label>
+            <input type="text" class="prefix-input" id="pfx-input-${idx}" value="${escapeHtml(suggested)}" placeholder="Yok">
+            <button type="button" class="btn-remove" title="Kaldır" onclick="removePnpFile(${idx})">×</button>
           </div>
         `;
         container.appendChild(item);
@@ -777,18 +1866,13 @@
     }
 
     function startGeneration() {
-      if (!selectedBomFile) {
-        alert('Lütfen önce bir Canias ERP BOM dosyası seçin.');
-        return;
-      }
-      if (!selectedPnpFiles.length) {
-        alert('Lütfen en az bir Pick & Place dosyası seçin.');
-        return;
-      }
+      if (!selectedBomFile) { showToast('Lütfen önce bir Canias ERP BOM dosyası seçin.', 'warn'); return; }
+      if (!selectedPnpFiles.length) { showToast('Lütfen en az bir Pick & Place dosyası seçin.', 'warn'); return; }
 
       const btn = document.getElementById('btn-generate');
+      const origHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span> İşleniyor, lütfen bekleyin...';
+      btn.innerHTML = '<span class="spinner"></span> İşleniyor...';
 
       const formData = new FormData();
       formData.append('bom_file', selectedBomFile);
@@ -797,20 +1881,17 @@
       const prefixMap = {};
       selectedPnpFiles.forEach((f, idx) => {
         const inp = document.getElementById(`pfx-input-${idx}`);
-        if (inp) {
-          prefixMap[f.name] = inp.value.trim().toUpperCase();
-        }
+        if (inp) prefixMap[f.name] = inp.value.trim().toUpperCase();
       });
       formData.append('prefixes_json', JSON.stringify(prefixMap));
       formData.append('project_name', document.getElementById('project-name-input').value.trim() || 'Proje');
-      formData.append('include_barcode', document.getElementById('chk-include-barcode').checked);
       formData.append('include_description', document.getElementById('chk-include-desc').checked);
 
       fetch('/api/generate', { method: 'POST', body: formData })
         .then(r => r.json())
         .then(data => {
           btn.disabled = false;
-          btn.innerHTML = '<span>🚀 Excel ve .AOI Dosyalarını Üret</span>';
+          btn.innerHTML = origHtml;
 
           if (data.success) {
             document.getElementById('generate-results').style.display = 'block';
@@ -820,21 +1901,20 @@
             document.getElementById('res-unmatched-count').textContent = data.report.unmatched_count;
 
             const filterBox = document.getElementById('gen-filter-details');
-            const skippedList = (data.report.skipped_samples || []).map(s => `<span class="pill pill-yellow">${s.ref} (${s.reason})</span>`).join(' ');
-            const unmatchedList = (data.report.unmatched_samples || []).map(u => `<span class="pill pill-red">${u}</span>`).join(' ');
+            const skippedList = (data.report.skipped_samples || []).map(s => `<span class="pill pill-yellow" style="margin:2px;">${escapeHtml(s.ref)} (${escapeHtml(s.reason)})</span>`).join('');
+            const unmatchedList = (data.report.unmatched_samples || []).map(u => `<span class="pill pill-red" style="margin:2px;">${escapeHtml(u)}</span>`).join('');
             if (skippedList || unmatchedList) {
               filterBox.style.display = 'block';
               filterBox.innerHTML = `
-                <div style="background: #f8fafc; border: 1px solid var(--border); padding: 0.75rem 1rem; border-radius: 0.5rem;">
-                  ${skippedList ? `<div style="margin-bottom: 0.4rem;"><strong>SMD Dışı Olduğu İçin Dosyaya Alınmayanlar:</strong> ${skippedList}</div>` : ''}
-                  ${unmatchedList ? `<div><strong>BOM'da Yer Almayanlar (DNP / Test Point):</strong> ${unmatchedList}</div>` : ''}
+                <div class="meta-pill-box">
+                  ${skippedList ? `<div style="margin-bottom:0.4rem;"><strong>SMD Dışı Olduğu İçin Alınmayanlar:</strong> ${skippedList}</div>` : ''}
+                  ${unmatchedList ? `<div><strong>BOM'da Yer Almayanlar (DNP / TP):</strong> ${unmatchedList}</div>` : ''}
                 </div>
               `;
             } else {
               filterBox.style.display = 'none';
             }
 
-            // Download links
             document.getElementById('btn-dl-zip').href = `/api/download/${data.job_id}/zip_all`;
             document.getElementById('btn-dl-excel').href = `/api/download/${data.job_id}/final_excel`;
             document.getElementById('btn-dl-top-aoi').href = `/api/download/${data.job_id}/top_aoi`;
@@ -843,15 +1923,16 @@
             renderPreviewTable('table-top-preview', data.top_preview);
             renderPreviewTable('table-bot-preview', data.bottom_preview);
 
+            showToast('Excel ve .AOI dosyaları başarıyla oluşturuldu.', 'ok');
             document.getElementById('generate-results').scrollIntoView({ behavior: 'smooth' });
           } else {
-            alert('Hata: ' + (data.detail || 'Bilinmeyen bir hata oluştu.'));
+            showToast(data.detail || 'Üretim sırasında hata oluştu.', 'error');
           }
         })
         .catch(err => {
           btn.disabled = false;
-          btn.innerHTML = '<span>🚀 Excel ve .AOI Dosyalarını Üret</span>';
-          alert('Sunucu hatası: ' + err.message);
+          btn.innerHTML = origHtml;
+          showToast('Sunucu hatası: ' + err.message, 'error');
         });
     }
 
@@ -859,12 +1940,12 @@
       const tbody = document.querySelector(`#${tableId} tbody`);
       tbody.innerHTML = '';
       if (!rows || !rows.length) {
-        tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: var(--text-muted);">Veri yok.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:1.75rem;color:var(--ink-muted);">Veri yok.</td></tr>';
         return;
       }
       rows.forEach(r => {
         const tr = document.createElement('tr');
-        tr.innerHTML = r.map(val => `<td>${val || ''}</td>`).join('');
+        tr.innerHTML = r.map((val, i) => `<td class="${i < 4 || i === 7 ? 'mono' : ''}">${escapeHtml(val || '')}</td>`).join('');
         tbody.appendChild(tr);
       });
     }
@@ -885,18 +1966,24 @@
         }
       }
       document.getElementById('val-excel-label').textContent = `${selectedValPrepFiles.length} dosya seçildi (+ Ekle)`;
+      document.getElementById('val-excel-dropzone').classList.toggle('has-file', selectedValPrepFiles.length > 0);
       renderValPrepList();
     }
 
     function removeValPrepFile(idx) {
       selectedValPrepFiles.splice(idx, 1);
-      document.getElementById('val-excel-label').textContent = selectedValPrepFiles.length ? `${selectedValPrepFiles.length} dosya seçili` : 'Hazırlanmış .xlsx veya .AOI dosyalarını seçin (+ Ekle)';
+      document.getElementById('val-excel-label').textContent = selectedValPrepFiles.length
+        ? `${selectedValPrepFiles.length} dosya seçili`
+        : 'Hazırlanmış .xlsx veya .AOI dosyalarını seçin';
+      document.getElementById('val-excel-dropzone').classList.toggle('has-file', selectedValPrepFiles.length > 0);
       renderValPrepList();
     }
 
     function clearValPrepFiles() {
       selectedValPrepFiles = [];
-      document.getElementById('val-excel-label').textContent = 'Hazırlanmış .xlsx veya .AOI dosyalarını seçin (+ Ekle)';
+      document.getElementById('val-excel-input').value = '';
+      document.getElementById('val-excel-label').textContent = 'Hazırlanmış .xlsx veya .AOI dosyalarını seçin';
+      document.getElementById('val-excel-dropzone').classList.remove('has-file');
       renderValPrepList();
     }
 
@@ -906,10 +1993,7 @@
       selectedValPrepFiles.forEach((f, idx) => {
         const d = document.createElement('div');
         d.className = 'file-badge-item';
-        d.innerHTML = `
-          <div class="fname">📊 ${f.name}</div>
-          <button class="btn-remove" onclick="removeValPrepFile(${idx})">×</button>
-        `;
+        d.innerHTML = `<div class="fname">${escapeHtml(f.name)}</div><button type="button" class="btn-remove" onclick="removeValPrepFile(${idx})">×</button>`;
         c.appendChild(d);
       });
     }
@@ -918,21 +2002,17 @@
       if (!files.length) return;
       selectedValBom = files[0];
       document.getElementById('val-bom-label').textContent = selectedValBom.name;
+      document.getElementById('val-bom-dropzone').classList.add('has-file');
     }
 
     function startValidation() {
-      if (!selectedValPrepFiles.length) {
-        alert('Lütfen en az bir hazırlanmış Final Excel veya .AOI dosyası seçin.');
-        return;
-      }
-      if (!selectedValBom) {
-        alert('Lütfen güncel Canias ERP BOM dosyasını seçin.');
-        return;
-      }
+      if (!selectedValPrepFiles.length) { showToast('Lütfen en az bir hazırlanmış Excel veya .AOI dosyası seçin.', 'warn'); return; }
+      if (!selectedValBom) { showToast('Lütfen güncel Canias ERP BOM dosyasını seçin.', 'warn'); return; }
 
       const btn = document.getElementById('btn-validate');
+      const origHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span> Karşılaştırılıyor...';
+      btn.innerHTML = '<span class="spinner"></span> Denetleniyor...';
 
       const formData = new FormData();
       selectedValPrepFiles.forEach(f => formData.append('excel_files', f));
@@ -943,15 +2023,15 @@
         .then(r => r.json())
         .then(data => {
           btn.disabled = false;
-          btn.innerHTML = '<span>🔍 Canias Kodu & RefDes Denetle</span>';
+          btn.innerHTML = origHtml;
 
           if (data.success) {
             document.getElementById('validate-results').style.display = 'block';
             validationDifferences = data.differences || [];
 
-            // Update KPIs
             document.getElementById('val-kpi-total').textContent = data.summary.total_checked;
             document.getElementById('val-kpi-accuracy').textContent = `%${data.summary.accuracy_percent}`;
+            updateScoreRing('val-ring-fg', data.summary.accuracy_percent);
             document.getElementById('val-kpi-matched').textContent = data.summary.match_count;
             document.getElementById('val-kpi-code-err').textContent = validationDifferences.filter(d => d.category === 'CANIAS_KODU').length;
             document.getElementById('val-kpi-missing').textContent = data.summary.missing_in_excel;
@@ -968,13 +2048,13 @@
             renderValidationTable();
             document.getElementById('validate-results').scrollIntoView({ behavior: 'smooth' });
           } else {
-            alert('Doğrulama hatası: ' + (data.detail || 'Bilinmeyen hata'));
+            showToast(data.detail || 'Doğrulama hatası.', 'error');
           }
         })
         .catch(err => {
           btn.disabled = false;
-          btn.innerHTML = '<span>🔍 Canias Kodu & RefDes Denetle</span>';
-          alert('Sunucu hatası: ' + err.message);
+          btn.innerHTML = origHtml;
+          showToast('Sunucu hatası: ' + err.message, 'error');
         });
     }
 
@@ -994,16 +2074,15 @@
         if (currentValFilter === 'CANIAS_KODU' && d.category !== 'CANIAS_KODU') return false;
         if (currentValFilter === 'EKSIK_REFDES' && d.category !== 'EKSIK_REFDES') return false;
         if (currentValFilter === 'FAZLA_REFDES' && d.category !== 'FAZLA_REFDES') return false;
-
         if (search) {
-          const combined = `${d.refdes} ${d.excel_val} ${d.bom_val} ${d.detail}`.toUpperCase();
+          const combined = `${d.refdes} ${d.excel_val} ${d.bom_val} ${d.detail} ${formatCategoryLabel(d.category)}`.toUpperCase();
           if (!combined.includes(search)) return false;
         }
         return true;
       });
 
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-muted);">Bu filtreye uygun kayıt bulunamadı.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--ink-muted);">Bu filtreye uygun kayıt bulunamadı.</td></tr>';
         return;
       }
 
@@ -1011,14 +2090,14 @@
         const tr = document.createElement('tr');
         const badgeClass = d.status === 'HATA' ? 'status-hata' : (d.status === 'UYARI' ? 'status-uyari' : 'status-uygun');
         tr.innerHTML = `
-          <td><span class="status-badge ${badgeClass}">${d.status}</span></td>
-          <td>${d.side || '-'}</td>
-          <td><strong>${d.refdes}</strong></td>
-          <td><span class="pill pill-blue">${d.category}</span></td>
-          <td>${d.detail}</td>
-          <td><code>${d.excel_val || '-'}</code></td>
-          <td><code>${d.bom_val || '-'}</code></td>
-          <td>${d.row || '-'}</td>
+          <td><span class="status-badge ${badgeClass}">${escapeHtml(d.status)}</span></td>
+          <td>${escapeHtml(d.side || '-')}</td>
+          <td class="mono"><strong>${escapeHtml(d.refdes)}</strong></td>
+          <td><span class="pill pill-blue">${escapeHtml(formatCategoryLabel(d.category))}</span></td>
+          <td>${escapeHtml(d.detail)}</td>
+          <td><span class="code-chip diff-old">${escapeHtml(d.excel_val || '-')}</span></td>
+          <td><span class="code-chip diff-new">${escapeHtml(d.bom_val || '-')}</span></td>
+          <td class="mono">${escapeHtml(d.row || '-')}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -1036,23 +2115,25 @@
     function handleMod3CustAdded(files) {
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
-        if (!mod3CustFiles.some(e => e.name === f.name && e.size === f.size)) {
-          mod3CustFiles.push(f);
-        }
+        if (!mod3CustFiles.some(e => e.name === f.name && e.size === f.size)) mod3CustFiles.push(f);
       }
-      document.getElementById('m3-cust-label').textContent = `${mod3CustFiles.length} müşteri dosyası seçildi (+ Ekle)`;
+      document.getElementById('m3-cust-label').textContent = `${mod3CustFiles.length} müşteri dosyası (+ Ekle)`;
+      document.getElementById('m3-cust-dropzone').classList.toggle('has-file', mod3CustFiles.length > 0);
       renderMod3CustList();
     }
 
     function removeMod3CustFile(idx) {
       mod3CustFiles.splice(idx, 1);
-      document.getElementById('m3-cust-label').textContent = mod3CustFiles.length ? `${mod3CustFiles.length} müşteri dosyası` : 'Müşteri P&P dosyalarını seçin (+ Ekle)';
+      document.getElementById('m3-cust-label').textContent = mod3CustFiles.length ? `${mod3CustFiles.length} müşteri dosyası` : 'Müşteri P&P dosyalarını seçin';
+      document.getElementById('m3-cust-dropzone').classList.toggle('has-file', mod3CustFiles.length > 0);
       renderMod3CustList();
     }
 
     function clearMod3CustFiles() {
       mod3CustFiles = [];
-      document.getElementById('m3-cust-label').textContent = 'Müşteri P&P dosyalarını seçin (+ Ekle)';
+      document.getElementById('m3-cust-input').value = '';
+      document.getElementById('m3-cust-label').textContent = 'Müşteri P&P dosyalarını seçin';
+      document.getElementById('m3-cust-dropzone').classList.remove('has-file');
       renderMod3CustList();
     }
 
@@ -1062,10 +2143,7 @@
       mod3CustFiles.forEach((f, idx) => {
         const d = document.createElement('div');
         d.className = 'file-badge-item';
-        d.innerHTML = `
-          <div class="fname">📁 ${f.name}</div>
-          <button class="btn-remove" onclick="removeMod3CustFile(${idx})">×</button>
-        `;
+        d.innerHTML = `<div class="fname">${escapeHtml(f.name)}</div><button type="button" class="btn-remove" onclick="removeMod3CustFile(${idx})">×</button>`;
         c.appendChild(d);
       });
     }
@@ -1073,23 +2151,25 @@
     function handleMod3PrepAdded(files) {
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
-        if (!mod3PrepFiles.some(e => e.name === f.name && e.size === f.size)) {
-          mod3PrepFiles.push(f);
-        }
+        if (!mod3PrepFiles.some(e => e.name === f.name && e.size === f.size)) mod3PrepFiles.push(f);
       }
-      document.getElementById('m3-prep-label').textContent = `${mod3PrepFiles.length} hazırlanan dosya seçildi (+ Ekle)`;
+      document.getElementById('m3-prep-label').textContent = `${mod3PrepFiles.length} hazırlanan dosya (+ Ekle)`;
+      document.getElementById('m3-prep-dropzone').classList.toggle('has-file', mod3PrepFiles.length > 0);
       renderMod3PrepList();
     }
 
     function removeMod3PrepFile(idx) {
       mod3PrepFiles.splice(idx, 1);
-      document.getElementById('m3-prep-label').textContent = mod3PrepFiles.length ? `${mod3PrepFiles.length} dosya seçili` : 'Hazırladığımız .AOI veya Excel\'i seçin';
+      document.getElementById('m3-prep-label').textContent = mod3PrepFiles.length ? `${mod3PrepFiles.length} dosya seçili` : 'Hazırlanan .AOI veya Excel seçin';
+      document.getElementById('m3-prep-dropzone').classList.toggle('has-file', mod3PrepFiles.length > 0);
       renderMod3PrepList();
     }
 
     function clearMod3PrepFiles() {
       mod3PrepFiles = [];
-      document.getElementById('m3-prep-label').textContent = 'Hazırladığımız .AOI veya Excel\'i seçin';
+      document.getElementById('m3-prep-input').value = '';
+      document.getElementById('m3-prep-label').textContent = 'Hazırlanan .AOI veya Excel seçin';
+      document.getElementById('m3-prep-dropzone').classList.remove('has-file');
       renderMod3PrepList();
     }
 
@@ -1099,10 +2179,7 @@
       mod3PrepFiles.forEach((f, idx) => {
         const d = document.createElement('div');
         d.className = 'file-badge-item';
-        d.innerHTML = `
-          <div class="fname">⚙️ ${f.name}</div>
-          <button class="btn-remove" onclick="removeMod3PrepFile(${idx})">×</button>
-        `;
+        d.innerHTML = `<div class="fname">${escapeHtml(f.name)}</div><button type="button" class="btn-remove" onclick="removeMod3PrepFile(${idx})">×</button>`;
         c.appendChild(d);
       });
     }
@@ -1111,44 +2188,38 @@
       if (!files.length) return;
       mod3BomFile = files[0];
       document.getElementById('m3-bom-label').textContent = mod3BomFile.name;
-      document.getElementById('m3-bom-info').textContent = `Seçildi: ${mod3BomFile.name}`;
+      document.getElementById('m3-bom-dropzone').classList.add('has-file');
+      document.getElementById('m3-bom-info').innerHTML = `<div class="meta-pill-box ok">Seçili BOM: <strong>${escapeHtml(mod3BomFile.name)}</strong></div>`;
     }
 
     function startPnpVerification() {
-      if (!mod3CustFiles.length) {
-        alert('Lütfen en az bir Müşteri Ham Pick & Place dosyası seçin.');
-        return;
-      }
-      if (!mod3PrepFiles.length) {
-        alert('Lütfen bizim hazırladığımız en az bir .AOI veya Excel dosyası seçin.');
-        return;
-      }
+      if (!mod3CustFiles.length) { showToast('Lütfen en az bir Müşteri Ham P&P dosyası seçin.', 'warn'); return; }
+      if (!mod3PrepFiles.length) { showToast('Lütfen hazırladığımız en az bir .AOI veya Excel dosyası seçin.', 'warn'); return; }
 
       const btn = document.getElementById('btn-verify-pnp');
+      const origHtml = btn.innerHTML;
       btn.disabled = true;
       btn.innerHTML = '<span class="spinner"></span> Karşılaştırılıyor...';
 
       const formData = new FormData();
       mod3CustFiles.forEach(f => formData.append('customer_pnp_files', f));
       mod3PrepFiles.forEach(f => formData.append('prepared_files', f));
-      if (mod3BomFile) {
-        formData.append('bom_file', mod3BomFile);
-      }
+      if (mod3BomFile) formData.append('bom_file', mod3BomFile);
       formData.append('project_name', 'Musteri_PnP_Denetim');
 
       fetch('/api/verify-pnp', { method: 'POST', body: formData })
         .then(r => r.json())
         .then(data => {
           btn.disabled = false;
-          btn.innerHTML = '<span>⚖️ Müşteri P&P ile Hazırlanan Dosyaları Karşılaştır</span>';
+          btn.innerHTML = origHtml;
 
           if (data.success) {
             document.getElementById('pnp-verify-results').style.display = 'block';
             mod3Differences = data.differences || [];
 
-            // Update KPIs
             document.getElementById('m3-kpi-total-cust').textContent = data.summary.total_customer;
             document.getElementById('m3-kpi-accuracy').textContent = `%${data.summary.accuracy_percent}`;
+            updateScoreRing('m3-ring-fg', data.summary.accuracy_percent);
             document.getElementById('m3-kpi-matched').textContent = data.summary.match_count;
             document.getElementById('m3-kpi-coord-err').textContent = data.summary.coord_error_count;
             document.getElementById('m3-kpi-rot-err').textContent = data.summary.angle_error_count;
@@ -1166,13 +2237,13 @@
             renderMod3Table();
             document.getElementById('pnp-verify-results').scrollIntoView({ behavior: 'smooth' });
           } else {
-            alert('Karşılaştırma hatası: ' + (data.detail || 'Bilinmeyen hata'));
+            showToast(data.detail || 'Karşılaştırma hatası.', 'error');
           }
         })
         .catch(err => {
           btn.disabled = false;
-          btn.innerHTML = '<span>⚖️ Müşteri P&P ile Hazırlanan Dosyaları Karşılaştır</span>';
-          alert('Sunucu hatası: ' + err.message);
+          btn.innerHTML = origHtml;
+          showToast('Sunucu hatası: ' + err.message, 'error');
         });
     }
 
@@ -1195,16 +2266,15 @@
         if (mod3Filter === 'KATMAN' && d.category !== 'KATMAN') return false;
         if (mod3Filter === 'EKSIK_REFDES' && d.category !== 'EKSIK_REFDES') return false;
         if (mod3Filter === 'SMD_DISI' && d.category !== 'SMD_DISI') return false;
-
         if (search) {
-          const combined = `${d.refdes} ${d.cust_val} ${d.prep_val} ${d.detail}`.toUpperCase();
+          const combined = `${d.refdes} ${d.cust_val} ${d.prep_val} ${d.detail} ${formatCategoryLabel(d.category)}`.toUpperCase();
           if (!combined.includes(search)) return false;
         }
         return true;
       });
 
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-muted);">Bu filtreye uygun kayıt bulunamadı.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--ink-muted);">Bu filtreye uygun kayıt bulunamadı.</td></tr>';
         return;
       }
 
@@ -1212,14 +2282,268 @@
         const tr = document.createElement('tr');
         const badgeClass = d.status === 'HATA' ? 'status-hata' : 'status-bilgi';
         tr.innerHTML = `
-          <td><span class="status-badge ${badgeClass}">${d.status}</span></td>
-          <td>${d.side || '-'}</td>
-          <td><strong>${d.refdes}</strong></td>
-          <td><span class="pill pill-blue">${d.category}</span></td>
-          <td>${d.detail}</td>
-          <td><code>${d.cust_val || '-'}</code></td>
-          <td><code>${d.prep_val || '-'}</code></td>
-          <td><small>${d.file || '-'}</small></td>
+          <td><span class="status-badge ${badgeClass}">${escapeHtml(d.status)}</span></td>
+          <td>${escapeHtml(d.side || '-')}</td>
+          <td class="mono"><strong>${escapeHtml(d.refdes)}</strong></td>
+          <td><span class="pill pill-blue">${escapeHtml(formatCategoryLabel(d.category))}</span></td>
+          <td>${escapeHtml(d.detail)}</td>
+          <td><span class="code-chip">${escapeHtml(d.cust_val || '-')}</span></td>
+          <td><span class="code-chip">${escapeHtml(d.prep_val || '-')}</span></td>
+          <td><small style="color:var(--ink-muted);">${escapeHtml(d.file || '-')}</small></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =============================================================
+    // TAB 4: OLD BOM <-> NEW BOM REVISION COMPARISON LOGIC
+    // =============================================================
+    let mod4OldBomFile = null;
+    let mod4NewBomFile = null;
+    let mod4OldInfoHtml = '';
+    let mod4NewInfoHtml = '';
+    let mod4Differences = [];
+    let mod4CodeChanges = [];
+    let mod4Filter = 'ALL';
+
+    function handleMod4BomSelected(which, files) {
+      if (!files.length) return;
+      const file = files[0];
+      if (which === 'old') {
+        mod4OldBomFile = file;
+        document.getElementById('m4-old-bom-label').textContent = file.name;
+        document.getElementById('m4-old-bom-dropzone').classList.add('has-file');
+        document.getElementById('m4-clear-old').style.display = 'inline-flex';
+      } else {
+        mod4NewBomFile = file;
+        document.getElementById('m4-new-bom-label').textContent = file.name;
+        document.getElementById('m4-new-bom-dropzone').classList.add('has-file');
+        document.getElementById('m4-clear-new').style.display = 'inline-flex';
+      }
+
+      const infoEl = document.getElementById(which === 'old' ? 'm4-old-bom-info' : 'm4-new-bom-info');
+      infoEl.innerHTML = '<div class="meta-pill-box">BOM okunuyor...</div>';
+
+      const formData = new FormData();
+      formData.append('bom_file', file);
+      fetch('/api/analyze-bom', { method: 'POST', body: formData })
+        .then(r => r.json())
+        .then(data => {
+          let html = '';
+          if (data.success) {
+            html = `<div class="meta-pill-box ok"><strong>Hazır:</strong> ${data.total_items} kalem • ${data.smd_item_count} SMD (${data.smd_ref_count} RefDes) • ${data.non_smd_count} SMD Dışı</div>`;
+          } else {
+            html = `<div class="meta-pill-box err">Hata: ${escapeHtml(data.detail || 'BOM okunamadı')}</div>`;
+          }
+          infoEl.innerHTML = html;
+          if (which === 'old') mod4OldInfoHtml = html;
+          else mod4NewInfoHtml = html;
+        })
+        .catch(err => {
+          const html = `<div class="meta-pill-box err">Analiz hatası: ${escapeHtml(err.message)}</div>`;
+          infoEl.innerHTML = html;
+          if (which === 'old') mod4OldInfoHtml = html;
+          else mod4NewInfoHtml = html;
+        });
+    }
+
+    function clearMod4Bom(which) {
+      if (which === 'old') {
+        mod4OldBomFile = null;
+        mod4OldInfoHtml = '';
+        document.getElementById('m4-old-bom-input').value = '';
+        document.getElementById('m4-old-bom-label').textContent = 'Eski BOM dosyasını sürükleyin veya seçin';
+        document.getElementById('m4-old-bom-dropzone').classList.remove('has-file');
+        document.getElementById('m4-old-bom-info').innerHTML = '';
+        document.getElementById('m4-clear-old').style.display = 'none';
+      } else {
+        mod4NewBomFile = null;
+        mod4NewInfoHtml = '';
+        document.getElementById('m4-new-bom-input').value = '';
+        document.getElementById('m4-new-bom-label').textContent = 'Yeni BOM dosyasını sürükleyin veya seçin';
+        document.getElementById('m4-new-bom-dropzone').classList.remove('has-file');
+        document.getElementById('m4-new-bom-info').innerHTML = '';
+        document.getElementById('m4-clear-new').style.display = 'none';
+      }
+    }
+
+    function swapMod4Boms() {
+      if (!mod4OldBomFile && !mod4NewBomFile) return;
+      [mod4OldBomFile, mod4NewBomFile] = [mod4NewBomFile, mod4OldBomFile];
+      [mod4OldInfoHtml, mod4NewInfoHtml] = [mod4NewInfoHtml, mod4OldInfoHtml];
+
+      document.getElementById('m4-old-bom-label').textContent = mod4OldBomFile ? mod4OldBomFile.name : 'Eski BOM dosyasını sürükleyin veya seçin';
+      document.getElementById('m4-new-bom-label').textContent = mod4NewBomFile ? mod4NewBomFile.name : 'Yeni BOM dosyasını sürükleyin veya seçin';
+      document.getElementById('m4-old-bom-dropzone').classList.toggle('has-file', !!mod4OldBomFile);
+      document.getElementById('m4-new-bom-dropzone').classList.toggle('has-file', !!mod4NewBomFile);
+      document.getElementById('m4-clear-old').style.display = mod4OldBomFile ? 'inline-flex' : 'none';
+      document.getElementById('m4-clear-new').style.display = mod4NewBomFile ? 'inline-flex' : 'none';
+      document.getElementById('m4-old-bom-info').innerHTML = mod4OldInfoHtml;
+      document.getElementById('m4-new-bom-info').innerHTML = mod4NewInfoHtml;
+      showToast('Eski ve Yeni BOM dosyalarının yeri değiştirildi.', 'info');
+    }
+
+    function startBomComparison() {
+      if (!mod4OldBomFile) { showToast('Lütfen önce Eski BOM dosyasını seçin.', 'warn'); return; }
+      if (!mod4NewBomFile) { showToast('Lütfen Yeni BOM dosyasını seçin.', 'warn'); return; }
+
+      const btn = document.getElementById('btn-compare-boms');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Karşılaştırılıyor...';
+
+      const formData = new FormData();
+      formData.append('old_bom_file', mod4OldBomFile);
+      formData.append('new_bom_file', mod4NewBomFile);
+      formData.append('only_smd', document.getElementById('m4-only-smd').checked);
+      formData.append('project_name', document.getElementById('m4-project-name').value.trim() || 'BOM_Revizyon');
+
+      fetch('/api/compare-boms', { method: 'POST', body: formData })
+        .then(r => r.json())
+        .then(data => {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+
+          if (data.success) {
+            document.getElementById('bom-compare-results').style.display = 'block';
+            mod4Differences = data.differences || [];
+            mod4CodeChanges = data.code_changes || [];
+            const s = data.summary;
+
+            document.getElementById('m4-result-subtitle').textContent =
+              `${s.old_bom_name} (${s.old_total_items} kalem / ${s.old_total_refdes} RefDes)  ↔  ${s.new_bom_name} (${s.new_total_items} kalem / ${s.new_total_refdes} RefDes)`;
+
+            document.getElementById('m4-kpi-total').textContent = s.total_compared;
+            document.getElementById('m4-kpi-accuracy').textContent = `%${s.similarity_percent}`;
+            updateScoreRing('m4-ring-fg', s.similarity_percent);
+            document.getElementById('m4-kpi-unchanged').textContent = s.unchanged_count;
+            document.getElementById('m4-kpi-code-chg').textContent = s.code_changed_count;
+            document.getElementById('m4-kpi-added').textContent = s.added_count;
+            document.getElementById('m4-kpi-removed').textContent = s.removed_count;
+            document.getElementById('m4-kpi-meta').textContent = s.metadata_changed_count;
+
+            document.getElementById('m4-identical-banner').style.display = mod4Differences.length === 0 ? 'flex' : 'none';
+
+            document.getElementById('m4-tab-diff-count').textContent = mod4Differences.length;
+            document.getElementById('m4-tab-code-count').textContent = mod4CodeChanges.length;
+
+            document.getElementById('m4-count-all').textContent = mod4Differences.length;
+            document.getElementById('m4-count-code').textContent = mod4Differences.filter(d => d.category === 'KOD_DEGISIMI').length;
+            document.getElementById('m4-count-added').textContent = mod4Differences.filter(d => d.category === 'EKLENEN_REFDES' || d.category === 'EKLENEN_KALEM').length;
+            document.getElementById('m4-count-removed').textContent = mod4Differences.filter(d => d.category === 'SILINEN_REFDES' || d.category === 'SILINEN_KALEM').length;
+            document.getElementById('m4-count-smd').textContent = mod4Differences.filter(d => d.category === 'SMD_DURUM_DEGISIMI').length;
+            document.getElementById('m4-count-meta').textContent = mod4Differences.filter(d => ['MIKTAR_DEGISIMI', 'MPN_DEGISIMI', 'ACIKLAMA_DEGISIMI', 'ALTERNATIF_DEGISIMI'].includes(d.category)).length;
+
+            document.getElementById('btn-dl-bom-compare-report').href = `/api/download/${data.job_id}/bom_compare_report`;
+
+            mod4Filter = 'ALL';
+            document.querySelectorAll('#tab-bom-compare .filter-pills .filter-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+            document.getElementById('m4-search-input').value = '';
+            document.getElementById('m4-code-search-input').value = '';
+
+            renderMod4Table();
+            renderMod4CodeTable();
+            document.getElementById('bom-compare-results').scrollIntoView({ behavior: 'smooth' });
+          } else {
+            showToast(data.detail || 'BOM karşılaştırma hatası.', 'error');
+          }
+        })
+        .catch(err => {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+          showToast('Sunucu hatası: ' + err.message, 'error');
+        });
+    }
+
+    function switchMod4View(viewName) {
+      document.getElementById('m4-view-diffs').style.display = viewName === 'diffs' ? 'block' : 'none';
+      document.getElementById('m4-view-codes').style.display = viewName === 'codes' ? 'block' : 'none';
+      document.getElementById('m4-subtab-diffs').classList.toggle('active', viewName === 'diffs');
+      document.getElementById('m4-subtab-codes').classList.toggle('active', viewName === 'codes');
+    }
+
+    function setMod4Filter(filterType, btnEl) {
+      mod4Filter = filterType;
+      document.querySelectorAll('#tab-bom-compare .filter-pills .filter-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      renderMod4Table();
+    }
+
+    function renderMod4Table() {
+      const search = (document.getElementById('m4-search-input').value || '').trim().toUpperCase();
+      const tbody = document.getElementById('m4-diff-tbody');
+      tbody.innerHTML = '';
+
+      const filtered = mod4Differences.filter(d => {
+        if (mod4Filter === 'KOD_DEGISIMI' && d.category !== 'KOD_DEGISIMI') return false;
+        if (mod4Filter === 'EKLENEN' && !['EKLENEN_REFDES', 'EKLENEN_KALEM'].includes(d.category)) return false;
+        if (mod4Filter === 'SILINEN' && !['SILINEN_REFDES', 'SILINEN_KALEM'].includes(d.category)) return false;
+        if (mod4Filter === 'SMD_DURUM_DEGISIMI' && d.category !== 'SMD_DURUM_DEGISIMI') return false;
+        if (mod4Filter === 'METADATA' && !['MIKTAR_DEGISIMI', 'MPN_DEGISIMI', 'ACIKLAMA_DEGISIMI', 'ALTERNATIF_DEGISIMI'].includes(d.category)) return false;
+
+        if (search) {
+          const combined = `${d.refdes} ${d.canias_code} ${d.category} ${formatCategoryLabel(d.category)} ${d.old_val} ${d.new_val} ${d.detail}`.toUpperCase();
+          if (!combined.includes(search)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--ink-muted);">Bu filtreye uygun fark kaydı bulunamadı.</td></tr>';
+        return;
+      }
+
+      filtered.forEach(d => {
+        const tr = document.createElement('tr');
+        const badgeClass = d.status === 'HATA' ? 'status-hata' : (d.status === 'UYARI' ? 'status-uyari' : 'status-bilgi');
+        const catPill = d.category.startsWith('EKLENEN') ? 'pill-green'
+          : (d.category.startsWith('SILINEN') || d.category === 'KOD_DEGISIMI' ? 'pill-red'
+            : (d.category === 'SMD_DURUM_DEGISIMI' || d.category === 'MIKTAR_DEGISIMI' ? 'pill-yellow' : 'pill-blue'));
+        tr.innerHTML = `
+          <td><span class="status-badge ${badgeClass}">${escapeHtml(d.status)}</span></td>
+          <td class="mono"><strong>${escapeHtml(d.refdes)}</strong></td>
+          <td class="mono">${escapeHtml(d.canias_code)}</td>
+          <td><span class="pill ${catPill}">${escapeHtml(formatCategoryLabel(d.category))}</span></td>
+          <td>${escapeHtml(d.detail)}</td>
+          <td><span class="code-chip diff-old">${escapeHtml(d.old_val || '-')}</span></td>
+          <td><span class="code-chip diff-new">${escapeHtml(d.new_val || '-')}</span></td>
+          <td class="mono" style="color:var(--ink-muted);">${escapeHtml(d.item_no || '-')}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderMod4CodeTable() {
+      const search = (document.getElementById('m4-code-search-input').value || '').trim().toUpperCase();
+      const tbody = document.getElementById('m4-code-tbody');
+      tbody.innerHTML = '';
+
+      const filtered = mod4CodeChanges.filter(c => {
+        if (!search) return true;
+        const combined = `${c.canias_code} ${c.status} ${c.added_refs} ${c.removed_refs} ${c.notes} ${c.old_desc} ${c.new_desc}`.toUpperCase();
+        return combined.includes(search);
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--ink-muted);">Malzeme kodu düzeyinde değişiklik bulunamadı.</td></tr>';
+        return;
+      }
+
+      filtered.forEach(c => {
+        const tr = document.createElement('tr');
+        const statusLabel = c.status === 'SILINDI' ? 'SİLİNDİ' : (c.status === 'EKLENDI' ? 'EKLENDİ' : 'DEĞİŞTİ');
+        const badgeClass = c.status === 'SILINDI' ? 'status-hata' : (c.status === 'EKLENDI' ? 'status-uygun' : 'status-uyari');
+        const deltaColor = String(c.qty_delta).startsWith('+') ? 'var(--ok-ink)' : (String(c.qty_delta).startsWith('-') ? 'var(--danger-ink)' : 'inherit');
+        tr.innerHTML = `
+          <td><span class="status-badge ${badgeClass}">${statusLabel}</span></td>
+          <td class="mono" style="white-space:nowrap;"><strong>${escapeHtml(c.canias_code)}</strong></td>
+          <td>${c.is_smd ? '<span class="pill pill-teal">SMD</span>' : '<span class="pill pill-yellow">SMD Dışı</span>'}</td>
+          <td class="mono">${escapeHtml(c.old_qty)}</td>
+          <td class="mono">${escapeHtml(c.new_qty)}</td>
+          <td class="mono" style="font-weight:700;color:${deltaColor};">${escapeHtml(c.qty_delta)}</td>
+          <td class="mono" style="font-size:0.74rem;">${escapeHtml(c.added_refs)}</td>
+          <td class="mono" style="font-size:0.74rem;">${escapeHtml(c.removed_refs)}</td>
+          <td><small>${escapeHtml(c.notes)}</small></td>
         `;
         tbody.appendChild(tr);
       });

@@ -16,11 +16,10 @@ def export_final_excel(
     top_rows: List[MatchedRow],
     bottom_rows: List[MatchedRow],
     output_path: str,
-    include_barcode: bool = True,
     include_description: bool = True
 ) -> str:
     """
-    Exports the final headerless Excel with 'Top' and 'Bottom' sheets.
+    Exports the final headerless Excel with 'Top' and 'Bottom' sheets (no Barcode column).
     Strictly starts at row 1 without headers.
     Preserves exact dot-separated coordinate strings without rounding.
     """
@@ -30,7 +29,7 @@ def export_final_excel(
     ws_top.title = "Top"
 
     for r_idx, row in enumerate(top_rows, start=1):
-        row_vals = row.to_row_values(include_barcode=include_barcode, include_description=include_description)
+        row_vals = row.to_row_values(include_description=include_description)
         for c_idx, val in enumerate(row_vals, start=1):
             cell = ws_top.cell(row=r_idx, column=c_idx)
             cell.number_format = '@'
@@ -39,7 +38,7 @@ def export_final_excel(
     # Setup Bottom sheet
     ws_bot = wb.create_sheet(title="Bottom")
     for r_idx, row in enumerate(bottom_rows, start=1):
-        row_vals = row.to_row_values(include_barcode=include_barcode, include_description=include_description)
+        row_vals = row.to_row_values(include_description=include_description)
         for c_idx, val in enumerate(row_vals, start=1):
             cell = ws_bot.cell(row=r_idx, column=c_idx)
             cell.number_format = '@'
@@ -53,16 +52,15 @@ def export_aoi_file(
     rows: List[MatchedRow],
     output_path: str,
     encoding: str = "cp1254",
-    include_barcode: bool = True,
     include_description: bool = True
 ) -> str:
     """
-    Exports tab-delimited CRLF .AOI file matching the machine format.
+    Exports tab-delimited CRLF .AOI file matching the machine format (no Barcode column).
     No header row; starts at line 1.
     """
     lines = []
     for row in rows:
-        row_vals = row.to_row_values(include_barcode=include_barcode, include_description=include_description)
+        row_vals = row.to_row_values(include_description=include_description)
         line_str = "\t".join(row_vals)
         lines.append(line_str)
     

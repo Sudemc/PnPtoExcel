@@ -84,5 +84,5 @@ def test_mikrodev_hm1345_full_pipeline():
     assert d46 is not None
     assert d46.layer == "T"
     assert d46.canias_code == "DIOSZV0S1400-MIK"
-    assert d46.barcode == "DIOSZV0S1400-MIK"
+    assert len(d46.to_row_values()) == 9
     assert "1N4148WS" in d46.combined_spec

@@ -91,9 +91,8 @@ def run_matching_pipeline(
 
         matched_bom_refdes.update(matched_keys)
 
-        # Build 10-column matched row
+        # Build 9-column matched row (no Barcode column)
         # Sütun E daima sabit olarak "T" yazılır!
-        # Sütun I (Barkod): Canias Stok Kodu tekrarı (Ü.A Eleman Num.)
         matched = MatchedRow(
             designator=pnp.designator,
             center_x=pnp.center_x,
@@ -103,7 +102,6 @@ def run_matching_pipeline(
             combined_package=spec.combined_package,
             combined_spec=spec.combined_spec,
             canias_code=bom_item.canias_code,
-            barcode=bom_item.canias_code,
             description=bom_item.description,
             side=pnp.layer,
             source_file=pnp.source_file,

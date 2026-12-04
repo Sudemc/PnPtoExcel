@@ -49,11 +49,12 @@ class BomItem:
     is_smd: bool = True
     skip_reason: Optional[str] = None # 'TH', 'Krem Lehim', 'Dummy', 'Empty RefDes', etc.
     parsed_spec: Optional[ParsedSpec] = None
+    alt2: str = ""           # Alternatif 2 (optional)
 
 
 @dataclass
 class MatchedRow:
-    """10-column final output row for Top / Bottom Excel sheets and .AOI files."""
+    """9-column final output row for Top / Bottom Excel sheets and .AOI files (Barcode removed)."""
     designator: str          # Col A
     center_x: str            # Col B
     center_y: str            # Col C
@@ -62,15 +63,15 @@ class MatchedRow:
     combined_package: str    # Col F
     combined_spec: str       # Col G
     canias_code: str         # Col H (Ü.A Eleman Num.)
-    barcode: str             # Col I (Canias Kodu Tekrarı - Ü.A Eleman Num.)
-    description: str         # Col J (BOM Açıklama)
+    description: str         # Col I (BOM Açıklama)
     side: str                # 'Top' or 'Bottom'
+    barcode: str = ""        # Deprecated (kept optional for backward compatibility, never exported)
     source_file: str = ""
     is_matched: bool = True
     unmatched_reason: Optional[str] = None
 
-    def to_row_values(self, include_barcode: bool = True, include_description: bool = True) -> List[str]:
-        """Return values for headerless Excel row or AOI line (8 to 10 columns)."""
+    def to_row_values(self, include_description: bool = True) -> List[str]:
+        """Return values for headerless Excel row or AOI line (8 or 9 columns, no Barcode)."""
         vals = [
             self.designator,
             self.center_x,
@@ -81,8 +82,6 @@ class MatchedRow:
             self.combined_spec,
             self.canias_code,
         ]
-        if include_barcode:
-            vals.append(self.barcode)
         if include_description:
             vals.append(self.description)
         return vals

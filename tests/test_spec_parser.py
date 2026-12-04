@@ -31,7 +31,7 @@ def test_active_semiconductor_screenshot_rule():
 def test_resistor_with_tolerance_not_5_percent():
     """
     Kalem 120: RESSS24990BF08GN-MIK | HM0013 (RC0603FR-0749R9L) | SMD 0603 Package, 49R9, %1, 1/10W, Thick Film, General, Mikrodev (Yageo)
-    Rule: % is stripped, only number is written -> 49R9_0603_1
+    Rule: Package omitted for Resistors in Col G, % stripped -> 49R9_1
     """
     spec = parse_specs(
         canias_code="RESSS24990BF08GN-MIK",
@@ -43,12 +43,12 @@ def test_resistor_with_tolerance_not_5_percent():
     assert spec.combined_package == "R0603"
     assert spec.primary_val == "49R9"
     assert spec.tolerance == "%1"
-    assert spec.combined_spec == "49R9_0603_1"
+    assert spec.combined_spec == "49R9_1"
 
 
 def test_resistor_with_5_percent_tolerance_omitted():
     """
-    Resistors with %5 should NOT have tolerance in Column G.
+    Resistors with %5 should NOT have tolerance or package in Column G, and 'k' must be uppercase 'K'.
     """
     spec = parse_specs(
         canias_code="RESSS11002FC08AU-YG",
@@ -56,12 +56,13 @@ def test_resistor_with_5_percent_tolerance_omitted():
         description="SMD 0402 Package, 10k, %5, 1/16W, Thick Film, General, Yageo"
     )
     assert spec.combined_package == "R0402"
-    assert spec.combined_spec == "10k_0402"
+    assert spec.primary_val == "10K"
+    assert spec.combined_spec == "10K"
 
 
 def test_jumper_rule():
     """
-    Resistors or jumpers with 'Jumper' in description should append _Jumper to Column G.
+    Resistors or jumpers with 'Jumper' in description should append _Jumper to Column G (without package for RES).
     """
     spec = parse_specs(
         canias_code="RESSS200000FC08AU-YG",
@@ -69,14 +70,14 @@ def test_jumper_rule():
         description="SMD 0603 Package, 0R, Jumper, 1/10W, General, Yageo"
     )
     assert spec.combined_package == "R0603"
-    assert spec.combined_spec == "0R_0603_Jumper"
+    assert spec.combined_spec == "0R_Jumper"
 
 
 def test_ntc_rule():
     """
-    NTC components:
+    NTC components (non-RES type):
     - Column F: R prefix replaced with NTC -> NTC0603
-    - Column G: _NTC appended after tolerance number -> 10k_0603_1_NTC
+    - Column G: keeps package + uppercase K + _NTC after tolerance -> 10K_0603_1_NTC
     """
     spec = parse_specs(
         canias_code="TERSS21002FB08B-M-P",
@@ -84,12 +85,12 @@ def test_ntc_rule():
         description="SMD 0603 Package, 10k, %1, 0.1mW, NTC, M-Plustec(Murata)"
     )
     assert spec.combined_package == "NTC0603"
-    assert spec.combined_spec == "10k_0603_1_NTC"
+    assert spec.combined_spec == "10K_0603_1_NTC"
 
 
 def test_capacitor_50v_omitted():
     """
-    Capacitors with 50V should omit voltage in Column G.
+    Capacitors with 50V should omit both voltage and package in Column G -> 10nF.
     """
     spec = parse_specs(
         canias_code="CAPSS41003C7KA0000GB-MT",
@@ -99,12 +100,12 @@ def test_capacitor_50v_omitted():
     assert spec.comp_type == "CAPACITOR"
     assert spec.combined_package == "C0603"
     assert spec.voltage == "50V"
-    assert spec.combined_spec == "10nF_0603"
+    assert spec.combined_spec == "10nF"
 
 
 def test_capacitor_non_50v_included():
     """
-    Capacitors with voltage != 50V must include voltage, but NEVER tolerance.
+    Capacitors with voltage != 50V must include voltage (without package or tolerance) -> 4.7uF_10V.
     """
     spec = parse_specs(
         canias_code="CAPSS44704C7KA0000GB-MT",
@@ -112,7 +113,7 @@ def test_capacitor_non_50v_included():
         description="SMD 0603 Package, 4.7uF, 10V, %10, X5R, Murata"
     )
     assert spec.combined_package == "C0603"
-    assert spec.combined_spec == "4.7uF_0603_10V"
+    assert spec.combined_spec == "4.7uF_10V"
 
 
 def test_clean_part_number():
@@ -137,14 +138,22 @@ def test_semantic_equivalence():
 
 
 def test_edge_cases_from_real_boms():
-    # 1. Uppercase K in resistor (25K5 -> 25k5, 182K -> 182k)
+    # 1. Uppercase K in resistor (25K5 -> 25K5, 2k2 -> 2K2, no package in Col G)
     s1 = parse_specs(
         canias_code="RESSS22552BF08GN-MIK",
         mpn_raw="HM0035 (RC0603FR-0725K5L)",
         description="SMD 0603 Package, 25K5 %1, 1/10W, Thick Film, General, Mikrodev (Yageo)"
     )
     assert s1.combined_package == "R0603"
-    assert s1.combined_spec == "25k5_0603_1"
+    assert s1.combined_spec == "25K5_1"
+
+    s1b = parse_specs(
+        canias_code="RESSS22201FC08AU-SPE",
+        mpn_raw="RMCF0603FT2K20",
+        description="SMD 0603 Package, 2k2, %1, 1/10W, Thick Film, Automotive AEC-Q200, Stackpole Electronics"
+    )
+    assert s1b.primary_val == "2K2"
+    assert s1b.combined_spec == "2K2_1"
 
     # 2. Resistor value ending with digit before space + %1 ('60R4 %1' must be 1, NOT 4)
     s2 = parse_specs(
@@ -153,7 +162,7 @@ def test_edge_cases_from_real_boms():
         description="SMD 0603 Package, 60R4 %1, 1/10W, Thick Film, General, Mikrodev (Yageo)"
     )
     assert s2.tolerance == "%1"
-    assert s2.combined_spec == "60R4_0603_1"
+    assert s2.combined_spec == "60R4_1"
 
     # 3. Crystal with ±10ppm must NOT extract %10
     s3 = parse_specs(

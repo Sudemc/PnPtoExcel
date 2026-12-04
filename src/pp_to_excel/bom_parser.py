@@ -12,6 +12,7 @@ Handles:
 import os
 import re
 import csv
+from decimal import Decimal, InvalidOperation
 from typing import List, Dict, Optional, Tuple, Set, Any
 import openpyxl
 from .models import BomItem, ParsedSpec
@@ -48,17 +49,21 @@ def split_references(raw_text: Optional[str]) -> List[str]:
     result = []
 
     for tok in raw_tokens:
-        tok = tok.strip()
+        tok = tok.strip(" \t\r\n'\"`")
         if not tok:
             continue
         
-        # Check range: R1..R5 or R1-R5 (ensure not a hyphenated part name)
-        range_match = re.match(r"^([A-Za-z]{1,4})(\d+)\s*(?:\.\.|-)\s*(?:[A-Za-z]{1,4})?(\d+)$", tok)
+        # Check range: R1..R5, R1-R5, ST1L_R1..R5, or ST1L_R1-ST1L_R5
+        range_match = re.match(
+            r"^([A-Za-z0-9]+_)?([A-Za-z]{1,4})(\d+)\s*(?:\.\.|-)\s*(?:[A-Za-z0-9]+_)?(?:[A-Za-z]{1,4})?(\d+)$",
+            tok
+        )
         if range_match:
-            prefix_letters, start_num, end_num = range_match.group(1), int(range_match.group(2)), int(range_match.group(3))
+            board_pfx = range_match.group(1) or ""
+            prefix_letters, start_num, end_num = range_match.group(2), int(range_match.group(3)), int(range_match.group(4))
             if 0 < (end_num - start_num) <= 200:
                 for n in range(start_num, end_num + 1):
-                    result.append(f"{prefix_letters}{n}")
+                    result.append(f"{board_pfx}{prefix_letters}{n}")
                 continue
 
         # Normal token
@@ -111,6 +116,185 @@ def is_smd_item(canias_code: str, mpn: str, description: str, unit: str, raw_ref
     return True, None
 
 
+def _cell_str(val: Any) -> str:
+    """Safely converts a spreadsheet cell value to stripped string without dropping numeric 0."""
+    if val is None:
+        return ""
+    return str(val).strip()
+
+
+def _parse_decimal_qty(val: str) -> Optional[Decimal]:
+    """Parses a quantity string (handling Turkish comma or dot) into Decimal."""
+    s = (val or "").strip()
+    if not s:
+        return None
+    s = s.replace(" ", "")
+    if "," in s and "." in s:
+        if s.rfind(",") > s.rfind("."):
+            s = s.replace(".", "").replace(",", ".")
+        else:
+            s = s.replace(",", "")
+    elif "," in s:
+        s = s.replace(",", ".")
+    try:
+        return Decimal(s)
+    except InvalidOperation:
+        return None
+
+
+def _format_decimal_qty(d: Decimal) -> str:
+    """Formats a Decimal quantity cleanly without unnecessary trailing zeros."""
+    norm = d.normalize()
+    text = format(norm, "f")
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    return text or "0"
+
+
+def _detect_csv_delimiter(sample: str) -> str:
+    """
+    Detects CSV delimiter (',', ';', or '\\t') by ignoring delimiters inside double-quoted fields.
+    Essential for Turkish Excel CSVs where ';' separates columns while quoted descriptions/RefDes contain many commas.
+    """
+    lines = [ln for ln in sample.splitlines() if ln.strip()][:10]
+    if not lines:
+        return ","
+
+    unquoted_lines = [re.sub(r'"[^"]*"', "", ln) for ln in lines]
+    header_unquoted = unquoted_lines[0]
+
+    candidates = (";", "\t", ",")
+    # First check the header line alone (most reliable)
+    hdr_counts = {d: header_unquoted.count(d) for d in candidates}
+    best_hdr = max(candidates, key=lambda d: hdr_counts[d])
+    if hdr_counts[best_hdr] >= 2:
+        return best_hdr
+
+    # Fallback: sum across first 10 unquoted lines
+    tot_counts = {d: sum(ln.count(d) for ln in unquoted_lines) for d in candidates}
+    return max(candidates, key=lambda d: tot_counts[d])
+
+
+def _looks_like_refdes_column(grid: List[List[str]], header_row_idx: int, col_idx: int) -> bool:
+    """Checks whether data rows in col_idx contain RefDes tokens (e.g. 'R1, R2' or 'ST1L_C1, ST1R_C1')."""
+    if col_idx < 0:
+        return False
+    ref_tok_re = re.compile(r"^[A-Za-z0-9]+_[A-Za-z]{1,4}\d+[A-Za-z0-9]*$|^[A-Za-z]{1,4}\d+[A-Za-z0-9]*$")
+    sampled = 0
+    matched = 0
+    for r_idx in range(header_row_idx + 1, min(len(grid), header_row_idx + 25)):
+        row = grid[r_idx]
+        if col_idx >= len(row):
+            continue
+        val = (row[col_idx] or "").strip()
+        if not val or val.upper() in ("PCB", "KREM LEHIM", "KREM LEHİM", "DUMMY", "-"):
+            continue
+        sampled += 1
+        toks = [t.strip(" \t'\"`") for t in re.split(r"[,;\s]+", val) if t.strip(" \t'\"`")]
+        if toks:
+            ok_toks = sum(1 for t in toks if ref_tok_re.match(t))
+            if (ok_toks / len(toks)) >= 0.7:
+                matched += 1
+        if sampled >= 12:
+            break
+    return sampled > 0 and (matched / sampled) >= 0.5
+
+
+def _match_bom_header_row(row_vals: List[str]) -> Dict[str, int]:
+    """Maps BOM column names in a candidate header row to 0-based column indices."""
+    col_map: Dict[str, int] = {}
+    for c_idx, raw in enumerate(row_vals):
+        val = (raw or "").strip().lower()
+        if not val:
+            continue
+        if ("kalem" in val and "tip" not in val) or val in ("no", "no.", "item", "item no", "item no.", "sıra", "sira", "#"):
+            col_map.setdefault("item_no", c_idx)
+        elif "retici" in val or "mpn" in val or "manufacturer part" in val or "mfg part" in val or "mfr part" in val:
+            col_map.setdefault("mpn", c_idx)
+        elif "eleman" in val or "malzeme" in val or "stok" in val or "canias" in val or "erp" in val:
+            col_map.setdefault("canias_code", c_idx)
+        elif "part number" in val or val in ("part no", "part no.", "p/n", "pn"):
+            col_map.setdefault("part_number_col", c_idx)
+        elif val in ("part", "parts", "component", "components"):
+            col_map.setdefault("part_col", c_idx)
+        elif ("miktar" in val and "br" not in val and "birim" not in val) or val in ("qty", "qty.", "quantity", "adet") or "quantity" in val:
+            col_map.setdefault("quantity", c_idx)
+        elif "br." in val or val.endswith(" br") or "birim" in val or "unit" in val:
+            col_map.setdefault("unit", c_idx)
+        elif "klama" in val or "desc" in val or "tan" in val:
+            col_map.setdefault("description", c_idx)
+        elif val in ("value", "değer", "deger", "comment", "spec", "specification"):
+            col_map.setdefault("value_col", c_idx)
+        elif val in ("manufacturer", "mfg", "mfr", "marka", "brand"):
+            col_map.setdefault("manufacturer_col", c_idx)
+        elif (
+            "yerle" in val
+            or "designator" in val
+            or "refdes" in val
+            or "referans" in val
+            or "reference" in val
+            or val in ("ref", "ref.", "refs")
+        ):
+            col_map.setdefault("refs", c_idx)
+        elif "alternatif 2" in val or "alt 2" in val or "alternatif2" in val:
+            col_map.setdefault("alt2", c_idx)
+        elif "alternatif 1" in val or "alt 1" in val or "alternatif1" in val or val == "alternatif":
+            col_map.setdefault("alt1", c_idx)
+    return col_map
+
+
+def _refine_bom_col_map(grid: List[List[str]], header_row_idx: int, raw_map: Dict[str, int]) -> Dict[str, int]:
+    """Resolves ambiguous CAD/Customer BOM headers ('Part', 'Part Number', 'Value') using actual row content."""
+    col_map = dict(raw_map)
+
+    part_col = col_map.pop("part_col", None)
+    part_num_col = col_map.pop("part_number_col", None)
+    value_col = col_map.pop("value_col", None)
+    has_manufacturer = "manufacturer_col" in col_map
+    col_map.pop("manufacturer_col", None)
+
+    # Resolve 'Part' column: RefDes list vs stock code
+    if part_col is not None:
+        if "refs" not in col_map and _looks_like_refdes_column(grid, header_row_idx, part_col):
+            col_map["refs"] = part_col
+        elif "canias_code" not in col_map and part_num_col is None:
+            col_map["canias_code"] = part_col
+
+    # Resolve 'Part Number' column: MPN (in CAD/Manufacturer BOMs) vs Canias/stock code
+    if part_num_col is not None:
+        if "canias_code" in col_map:
+            col_map.setdefault("mpn", part_num_col)
+        elif has_manufacturer and "mpn" not in col_map:
+            col_map["mpn"] = part_num_col
+        else:
+            col_map["canias_code"] = part_num_col
+
+    # Resolve 'Value' / 'Comment' column -> description when no explicit description exists
+    if value_col is not None and "description" not in col_map:
+        col_map["description"] = value_col
+
+    return col_map
+
+
+def _find_best_bom_header(grid: List[List[str]]) -> Tuple[Optional[int], Dict[str, int]]:
+    """Finds the best BOM header row within the top 25 rows (requires >= 2 recognized columns)."""
+    best_idx: Optional[int] = None
+    best_map: Dict[str, int] = {}
+    for r_idx in range(min(len(grid), 25)):
+        cand = _match_bom_header_row(grid[r_idx])
+        if len(cand) >= 2 and any(
+            k in cand for k in ("canias_code", "part_number_col", "part_col", "refs", "mpn", "description", "value_col")
+        ):
+            if len(cand) > len(best_map):
+                best_idx = r_idx
+                best_map = cand
+                if len(best_map) >= 6:
+                    break
+    if best_idx is not None:
+        best_map = _refine_bom_col_map(grid, best_idx, best_map)
+    return best_idx, best_map
+
+
 def _read_bom_grid(file_path: str) -> List[List[str]]:
     """Reads an Excel (.xlsx) or CSV (.csv) BOM file into a 2D list of strings (0-indexed)."""
     if file_path.lower().endswith(".csv"):
@@ -118,24 +302,37 @@ def _read_bom_grid(file_path: str) -> List[List[str]]:
         for enc in encodings:
             try:
                 with open(file_path, "r", encoding=enc, newline="") as f:
-                    sample = f.read(4096)
+                    sample = f.read(8192)
                     f.seek(0)
-                    delim = ";" if sample.count(";") > sample.count(",") else ","
-                    if "\t" in sample and sample.count("\t") > max(sample.count(";"), sample.count(",")):
-                        delim = "\t"
+                    delim = _detect_csv_delimiter(sample)
                     reader = csv.reader(f, delimiter=delim)
-                    return [[str(c or "").strip() for c in row] for row in reader]
+                    return [[_cell_str(c) for c in row] for row in reader]
             except UnicodeDecodeError:
                 continue
         raise ValueError(f"CSV BOM dosyası okunamadı: {file_path}")
 
     wb = openpyxl.load_workbook(file_path, data_only=True)
-    sheet = wb.active
-    grid: List[List[str]] = []
-    for r in range(1, sheet.max_row + 1):
-        row_vals = [str(sheet.cell(r, c).value or "").strip() for c in range(1, sheet.max_column + 1)]
-        grid.append(row_vals)
-    return grid
+
+    def _sheet_to_grid(ws) -> List[List[str]]:
+        out: List[List[str]] = []
+        for r in range(1, ws.max_row + 1):
+            out.append([_cell_str(ws.cell(r, c).value) for c in range(1, ws.max_column + 1)])
+        return out
+
+    active_grid = _sheet_to_grid(wb.active)
+    hdr_idx, _ = _find_best_bom_header(active_grid)
+    if hdr_idx is not None or len(wb.sheetnames) <= 1:
+        return active_grid
+
+    for sname in wb.sheetnames:
+        if sname == wb.active.title:
+            continue
+        cand_grid = _sheet_to_grid(wb[sname])
+        cand_hdr, _ = _find_best_bom_header(cand_grid)
+        if cand_hdr is not None:
+            return cand_grid
+
+    return active_grid
 
 
 def load_canias_bom(file_path: str) -> Tuple[List[BomItem], Dict[str, List[str]], Dict[str, BomItem]]:
@@ -153,35 +350,7 @@ def load_canias_bom(file_path: str) -> Tuple[List[BomItem], Dict[str, List[str]]
     max_col = max((len(r) for r in grid), default=0)
 
     # Detect header row and column mapping (0-based index)
-    header_row_idx = None
-    col_map: Dict[str, int] = {}
-
-    for r_idx in range(min(len(grid), 25)):
-        row_vals = [c.lower() for c in grid[r_idx]]
-        has_code = any("eleman" in v or "malzeme" in v or "stok" in v for v in row_vals)
-        has_ref = any("yerle" in v or "ref" in v for v in row_vals)
-        if has_code or has_ref or any("kalem" in v for v in row_vals):
-            header_row_idx = r_idx
-            for c_idx, val in enumerate(row_vals):
-                if not val:
-                    continue
-                if "kalem" in val and "tip" not in val:
-                    col_map["item_no"] = c_idx
-                elif "eleman" in val or "malzeme" in val or "stok" in val or "part" in val:
-                    col_map["canias_code"] = c_idx
-                elif "retici" in val or "mpn" in val:
-                    col_map["mpn"] = c_idx
-                elif "miktar" in val and "br" not in val and "birim" not in val:
-                    col_map["quantity"] = c_idx
-                elif "br" in val or "birim" in val or "unit" in val:
-                    col_map["unit"] = c_idx
-                elif "klama" in val or "desc" in val or "tan" in val:
-                    col_map["description"] = c_idx
-                elif "yerle" in val or "ref" in val or "designator" in val:
-                    col_map["refs"] = c_idx
-                elif "alternatif 1" in val or "alt 1" in val:
-                    col_map["alt1"] = c_idx
-            break
+    header_row_idx, col_map = _find_best_bom_header(grid)
 
     if header_row_idx is None:
         header_row_idx = 0
@@ -192,8 +361,9 @@ def load_canias_bom(file_path: str) -> Tuple[List[BomItem], Dict[str, List[str]]
             "quantity": 4,
             "unit": 5,
             "description": 6,
-            "alt1": 7,
-            "refs": 8 if max_col <= 10 else max(0, max_col - 1)
+            "alt1": 7 if max_col > 8 else -1,
+            "alt2": 8 if max_col > 9 else -1,
+            "refs": 8 if max_col <= 9 else max(0, max_col - 1)
         }
 
     def _get_cell(row_list: List[str], idx: int) -> str:
@@ -203,17 +373,24 @@ def load_canias_bom(file_path: str) -> Tuple[List[BomItem], Dict[str, List[str]]
 
     for r_idx in range(header_row_idx + 1, len(grid)):
         row_list = grid[r_idx]
-        item_no = _get_cell(row_list, col_map.get("item_no", 0))
-        canias_code = _get_cell(row_list, col_map.get("canias_code", 2))
-        mpn = _get_cell(row_list, col_map.get("mpn", 3))
-        quantity = _get_cell(row_list, col_map.get("quantity", 4))
-        unit = _get_cell(row_list, col_map.get("unit", 5))
-        description = _get_cell(row_list, col_map.get("description", 6))
-        alt1 = _get_cell(row_list, col_map.get("alt1", 7))
-        raw_refs = _get_cell(row_list, col_map.get("refs", max(0, len(row_list) - 1)))
+        item_no = _get_cell(row_list, col_map.get("item_no", -1))
+        canias_code = _get_cell(row_list, col_map.get("canias_code", -1))
+        mpn = _get_cell(row_list, col_map.get("mpn", -1))
+        quantity = _get_cell(row_list, col_map.get("quantity", -1))
+        unit = _get_cell(row_list, col_map.get("unit", -1))
+        description = _get_cell(row_list, col_map.get("description", -1))
+        alt1 = _get_cell(row_list, col_map.get("alt1", -1))
+        alt2 = _get_cell(row_list, col_map.get("alt2", -1))
+        raw_refs = _get_cell(row_list, col_map.get("refs", -1))
 
         if not canias_code and not raw_refs and not description:
             continue
+
+        # Skip summary/total footer rows
+        if not canias_code and not mpn and not raw_refs:
+            desc_up = description.strip().upper()
+            if desc_up in ("TOPLAM", "GENEL TOPLAM", "TOTAL", "GRAND TOTAL", "SUM"):
+                continue
 
         is_smd, skip_reason = is_smd_item(canias_code, mpn, description, unit, raw_refs)
         # Always split component references even for TH/Dummy items so they can be identified as non-SMD
@@ -231,6 +408,7 @@ def load_canias_bom(file_path: str) -> Tuple[List[BomItem], Dict[str, List[str]]
             quantity_unit=unit,
             description=description,
             alt1=alt1,
+            alt2=alt2,
             raw_designators=raw_refs,
             designator_list=refs_list,
             is_smd=is_smd,
@@ -239,24 +417,42 @@ def load_canias_bom(file_path: str) -> Tuple[List[BomItem], Dict[str, List[str]]
         )
         raw_items.append(item)
 
-    # Combine multi-line items with the same canias_code (e.g. Kalem 65, Kalem 66)
+    # Combine multi-line items with the same canias_code (or same MPN in codeless CAD BOMs)
     merged_items: List[BomItem] = []
     seen_code_map: Dict[Tuple[str, bool], BomItem] = {}
 
     for item in raw_items:
-        key = (item.canias_code, item.is_smd)
-        if item.canias_code and key in seen_code_map:
+        code_key = ((item.canias_code or "").strip() or (item.mpn or "").strip()).upper()
+        key = (code_key, item.is_smd)
+        if code_key and key in seen_code_map:
             parent = seen_code_map[key]
+            existing_upper = {d.upper() for d in parent.designator_list}
             for d in item.designator_list:
-                if d not in parent.designator_list:
+                if d.upper() not in existing_upper:
                     parent.designator_list.append(d)
+                    existing_upper.add(d.upper())
             if item.raw_designators:
                 parent.raw_designators = (
                     f"{parent.raw_designators}, {item.raw_designators}"
                     if parent.raw_designators else item.raw_designators
                 )
+            # Sum numeric quantities across merged rows of the same Canias code
+            q_parent = _parse_decimal_qty(parent.quantity)
+            q_item = _parse_decimal_qty(item.quantity)
+            if q_parent is not None and q_item is not None:
+                parent.quantity = _format_decimal_qty(q_parent + q_item)
+            if item.item_no and item.item_no not in parent.item_no.split(", "):
+                parent.item_no = f"{parent.item_no}, {item.item_no}" if parent.item_no else item.item_no
+            if not parent.mpn and item.mpn:
+                parent.mpn = item.mpn
+            if not parent.description and item.description:
+                parent.description = item.description
+            if not parent.alt1 and item.alt1:
+                parent.alt1 = item.alt1
+            if not parent.alt2 and item.alt2:
+                parent.alt2 = item.alt2
         else:
-            if item.canias_code:
+            if code_key:
                 seen_code_map[key] = item
             merged_items.append(item)
 
